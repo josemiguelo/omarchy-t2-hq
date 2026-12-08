@@ -4,8 +4,31 @@ About Omarchy, the fork's install and the tools around them, that cost time
 to learn. The drivers' and packages' own are in t2-arch-packages'
 `CLAUDE.md` ("Facts that cost time to learn").
 
-- `fix-t2.sh` must not contain the word `brcmfmac` (not even in a comment):
-  `test/shell.d/brcmfmac-supplicant-test.sh` keeps that driver's modprobe file to one owner.
+- Until 4.6, `fix-t2.sh` couldn't contain the word `brcmfmac` (not even in a comment):
+  `test/shell.d/brcmfmac-supplicant-test.sh` kept that driver's modprobe file to one owner. 4.6
+  deleted that test (`0fae8e696`).
+- 4.6 (2026-12-08): installed machines stay on Limine; new installs on UEFI boot systemd-boot,
+  which the ISO's installer picks, not this repo. `omarchy-boot-cmdline set NAME …` writes
+  `/etc/limine-entry-tool.d/NAME.conf` on Limine, `/etc/cmdline.d/NAME.conf` on systemd-boot;
+  upstream's `fix-t2.sh` uses `NAME` `t2-mac`, the file `t2-kernel-args` owns. Setup > Security
+  > Secure Boot switches to systemd-boot for good, deletes the snapshots taken before, and wants
+  a TPM 2.0, which T2 Macs don't have; never run it on one.
+- 4.6 deleted `install/hardware/pacman.sh` and both calls to it (the hardware step, and the one
+  after the final `pacman.conf` restore, which `omarchy-apply-pacman` now does from the channel
+  templates only): the fork has to call it itself.
+- 4.6's MacBookPro16,1 GPU order (`install/hardware/apple/fix-mbp16-1-gpu-order.sh`, migration
+  `1795986613`) loads `apple_gmux` from the initramfs with `force_igd=1`. `t2gmux-dkms`'s modprobe
+  rule keeps `apple_gmux` off only when `t2gmux.ko` is in the same image, which it isn't, so
+  `apple_gmux` would take the gmux: no dGPU power-off, and `force_igd` over `t2-boot-gpu`.
+- 4.6 ignores a closed lid on external power (`30-lid-external-power.conf`, `omarchy-settings`):
+  it only locks. Replaces Plymouth with its own boot splash (in the busybox initramfs; it gives
+  up after 5 s and the prompt falls back to the console; `plymouth.enable=0` turns it off) and
+  SDDM with greetd (autologin carried over; greetd's PAM includes `system-local-login`, where
+  `t2-touchid`'s line is).
+- The busybox initramfs keeps no journal, so `systemd-analyze`'s "kernel" time includes the
+  wait at the disk password prompt: 19 s on one boot, 4 min on the next.
+- `omarchy update`'s pacman runs every hook that exists when its transaction starts:
+  a guard or other hook the update itself upgrades acts only from the next transaction.
 - The fetcher needs APFS (linux-t2 builds it in, linux-omarchy doesn't), and during an ISO
   install its post-install runs in a chroot whose modprobe targets the live ISO's kernel: hence
   `t2-wifi-firmware.service` on the installed system's boots.

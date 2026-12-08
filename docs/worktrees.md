@@ -29,14 +29,30 @@ worktree and its own commit.
    running `nvim -c G` (fugitive's git status) so they can follow the
    changes; quitting nvim leaves the shell. Its name is the repo's prefix
    above, a space, then the feature's name. A scratch folder you work in
-   gets one too (the release work dir `~/.cache/t2-arch-packages`). First
-   check the name isn't taken.
+   gets one too (the release work dir `~/.cache/t2-arch-packages`). Every
+   feature worktree gets one, a one-line fix's too, as soon as it's made
+   (2026-12-08: two `.dotfiles` fixes went in without one). First check the
+   name isn't taken.
+
+   `$T2_HQ_SESSION` and `$T2_HQ_MUX` are empty in an agent a reboot brought
+   back (tmux restores the session, not the variables): then the session is
+   the agent pane's, `tmux display -p -t "$TMUX_PANE" '#S'`, and the mux is
+   tmux when `$TMUX` is set; in Rex, ask. An empty `$T2_HQ_SESSION` makes
+   `-t "=$T2_HQ_SESSION"` name no session, so the name check sees nothing.
 
    When `$T2_HQ_MUX` is `tmux`:
    ```bash
-   tmux list-windows -t "=$T2_HQ_SESSION" -F '#W'
-   w=$(tmux new-window -d -P -F '#{window_id}' -t "=$T2_HQ_SESSION:" -n "<prefix> <feature>" -c <worktree>)
+   s=${T2_HQ_SESSION:-$(tmux display -p -t "$TMUX_PANE" '#S')}
+   tmux list-windows -t "=$s" -F '#W'
+   w=$(tmux new-window -d -P -F '#{window_id}' -t "=$s:" -n "<prefix> <feature>" -c <worktree>)
    tmux send-keys -t "$w" 'nvim -c G' Enter
+   ```
+   Then check where nvim runs: it must be the worktree. On 2026-12-08 a
+   window started in a worktree ran nvim in the repo's main checkout (keys
+   sent while its shell was still starting), so its git status showed the
+   wrong branch for the rest of the session.
+   ```bash
+   p=$(tmux display -p -t "$w" '#{pane_pid}'); readlink "/proc/$(pgrep -P "$p" nvim)/cwd"
    ```
    When it's `rex`, where a window is a tab:
    ```bash

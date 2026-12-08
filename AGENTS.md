@@ -29,6 +29,9 @@ and tells you which in two variables:
   id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session` (Rex's
   labels aren't unique).
 
+Both are empty in an agent a reboot brought back: `docs/worktrees.md`
+(step 3) says how to find the session then.
+
 You run in **this session's own worktree of omarchy-t2-hq**,
 `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION`, on a branch of the session's name,
 made from `origin/main` (fetched first) when the session opened; its branch
@@ -216,6 +219,19 @@ add only what's true of that repo.
   `omarchy-settings` `pkgrel` 2 against 3). `origin/master` may carry
   recipe changes the stable channel doesn't have yet, so the fix is to name
   the commit an ISO builds from, not to pull. See `docs/iso.md`.
+
+- **Fresh 4.6 installs boot systemd-boot, and `t2-kernel-args` only writes
+  Limine's drop-in** (2026-12-08). A T2 Mac installed from a 4.6 ISO would
+  boot without the T2 kernel arguments (`pci=noaer pcie_ports=compat`,
+  forced ASPM, …): `t2-kernel-args` needs a systemd-boot path
+  (`/etc/cmdline.d/`, `omarchy-boot-rebuild`), or the omarchy-iso fork keeps
+  T2 Macs on Limine. The omarchy-iso fork isn't moved to 4.6's installer yet
+  either.
+
+- **`t2gmux-dkms` doesn't protect itself from 4.6's MacBookPro16,1 GPU
+  order** (`docs/facts.md`): undone by hand on this Mac, and the rebased
+  fork skips it, but any other T2 16,1 that runs upstream's migration gets
+  `apple_gmux` in its initramfs.
 
 ## More, when the task needs it
 

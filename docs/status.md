@@ -4,6 +4,43 @@ Where the project stood at its last reinstall and ISO, kept as it was
 written: dated, so check anything here against the repos before relying on
 it. Moved from t2-arch-packages' `CLAUDE.md` on 2026-12-02.
 
+## Omarchy 4.6.0 and linux-omarchy 7.3.6 (2026-12-08)
+
+The Mac is on Omarchy 4.6.0 stable (`omarchy` 4.6.0-1) and `linux-omarchy` 1:7.3.6-15, in two
+steps: 4.6 first with the kernel held at 7.2.15 (`IgnorePkg`), then the kernel with the four
+`_kver` DKMS packages moved to 7.3.6 (t2-arch-packages `a328dc3`) and `t2-dkms-guard` 0.3, in
+one transaction the new guard checked (13 modules built). Every T2 module loads from
+`updates/dkms` on 7.3.6. The upgrade's helper scripts are in
+`~/.local/state/omarchy-t2-hq/upgrade-4-6/`.
+
+**Checked after each reboot:** no failed units; greetd (which replaced SDDM) logs in
+automatically; the new boot splash takes the disk password on the T2 keyboard; `t2gmux` has the
+gmux, the panel is on the iGPU, the Radeon suspended with GMUX runtime PM; t2-fancontrol,
+t2-smc-gaugingd, t2-boot-gpu, t2-touchid, t2-ave, t2-gmux-backlight, the Touch Bar and True
+Tone units active; deep sleep on 7.3.6 (17:08-17:09), back within a second of the lid opening,
+the panel lit without a failed link training, Wi-Fi reconnected in ~5 s.
+
+**Found and handled:**
+- 4.6's MacBookPro16,1 GPU-order migration (`1795986613`) put `apple_gmux` and `i915` in the
+  initramfs with `apple_gmux.force_igd=1`; `t2gmux.ko` isn't in the image, so `t2gmux`'s
+  modprobe rule couldn't keep `apple_gmux` off and it would have taken the gmux. Its three
+  files were removed before the first reboot (its done marker kept); the rebased fork skips it.
+- 4.6 ignores the lid on external power (`omarchy-settings`'
+  `/etc/systemd/logind.conf.d/30-lid-external-power.conf`): the dotfiles' `omarchy-lid-suspend`
+  (`40-lid-suspend-on-power.conf`, `.dotfiles` `4a3b227`) puts suspend back.
+- `t2-dkms-guard` 0.2 would have refused the 7.3 kernel even with the 7.3 packages in the same
+  transaction; 0.3 checks the new versions (installed on its own first).
+
+**Not yet checked:** the i915 wake retrain as ported to 7.3 (it only runs when the panel doesn't
+answer after a wake: `gmux quirk: retraining` in the kernel log); Bluetooth LE devices
+reconnecting after a wake on 7.3.6. Watch, as on 7.2: `amdgpu … Fence fallback timer expired on
+ring sdma0` (twice at boot); `t2sc-rx` hung-task warnings (seen on 7.2 too).
+
+**The fork** is rebased onto 4.6's stable commit `1b37ae97a` and pushed (`t2-kait2en-stable`
+at `ed152c758`): the 40 T2 commits, plus three for 4.6 (the T2 repo's two calls back, the T2 chip
+found with `omarchy-hw-pci`, 4.6's MacBookPro16,1 GPU order left out). Its tests for those areas
+pass on this Mac. No 4.6 ISO is built: see AGENTS.md, "Open issues".
+
 
 Reinstalled on 2026-11-11 from a `--stable` ISO built from both `t2-kait2en` branches (the
 omarchy fork's `t2-kait2en-stable`), **into free space beside macOS** (p2 macOS APFS kept,
