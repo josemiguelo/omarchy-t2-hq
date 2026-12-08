@@ -1,0 +1,235 @@
+# omarchy-t2-hq
+
+The home repo for agents working on T2 Macs on Omarchy: Omarchy's stock
+kernel, `linux-omarchy`, with [KaiT2en](https://github.com/kaiT2en/KaiT2en-Fedora)'s
+T2 drivers built by DKMS, instead of `linux-t2`. The owner runs it on a
+MacBookPro16,1 (16" 2019, T2) named `t2-macbook-omarchy`, on Omarchy's
+**stable** channel, beside macOS. Every session starts here, in a worktree of
+its own: `start-t2-change <name>` makes it and opens the session in it (see
+"The session").
+
+The work itself happens in the repos below, never in their main checkouts: a
+**feature** is one named change, and in every repo it touches it is a git
+branch of that name checked out in its own git worktree of that name (the
+**feature worktree**), where all its edits are made. This repo holds only
+what the repos share: where each repo is, which one a request belongs to,
+the project's rules, how a change crosses them, and the project's status and
+roadmap. The general rules and the project's rules below hold everywhere;
+what's true of one repo stays in that repo: **read a repo's `AGENTS.md` or
+`CLAUDE.md` before your first edit there**.
+
+## The session
+
+`start-t2-change` (`.dotfiles`' `start-home-session` for omarchy-t2-hq) runs
+you in the `agent` window of a session named after the topic it was given,
+and tells you which in two variables:
+
+- `$T2_HQ_SESSION`: the session's name.
+- `$T2_HQ_MUX`: `tmux` or `rex`. In Rex a window is a tab, and the session's
+  id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session` (Rex's
+  labels aren't unique).
+
+You run in **this session's own worktree of omarchy-t2-hq**,
+`~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION`, on a branch of the session's name,
+made from `origin/main` (fetched first) when the session opened; its branch
+tracks nothing. It's omarchy-t2-hq's part of whatever this session changes:
+a change to these docs is made right here, never in `all_worktrees/main`.
+
+`.claude/settings.json` already lets you read every repo below and edit
+their feature worktrees, so nothing needs adding. It denies edits in every
+main checkout and in the upstream clones, which are read-only.
+
+## The repos
+
+One entry per repo: what it is, where it lives, how it's cloned.
+`.dotfiles`' `bare-repos` and `kait2en-dev` scripts (machine
+`t2-macbook-omarchy`) recreate all of them on a fresh install, with the
+signing key from 1Password (item `kait2en`, Personal vault) and the daily
+`kait2en-sync.timer`.
+
+The owner's (bare clones, worktrees in `all_worktrees/<branch>`; the main
+checkout is the default branch's worktree, feature worktrees go beside it,
+and the bare repo is two folders up):
+
+- **t2-arch-packages** (the PKGBUILDs, the signed pacman repo, release tag
+  `repo`; `bin/kait2en-sync`, `bin/omarchy-patch-check`; the user docs:
+  README, `docs/packages.md`, `docs/omarchy-integration.md`,
+  `docs/maintaining.md`):
+  `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/main`. Its
+  `CLAUDE.md` holds what's true of the packages: read it before the first
+  edit there.
+- **omarchy** (the fork of Omarchy; its only branch, the default, is
+  `t2-kait2en-stable`: `install/hardware/apple/fix-t2.sh`, which installs the
+  packages, initramfs, kernel arguments and the Wi-Fi firmware service;
+  `install/hardware/pacman.sh`, which adds the repo; the manual):
+  `~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable`, with
+  `upstream` = `omacom/omarchy`, push disabled. Its `AGENTS.md` is Omarchy's
+  own and stays as upstream's (the fork is rebased at every release): follow
+  it for code in that tree; what's T2 about the fork is here.
+- **omarchy-iso** (the fork of the ISO builder; branch `t2-kait2en`: the
+  installer picks `linux-omarchy` on T2, the build trusts the repo key, the
+  installer populates hardware keyrings in a transient unit):
+  `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en`, with
+  `upstream` = `omacom/omarchy-iso`. Also `all_worktrees/quattro`, a copy of
+  upstream's, whose newer test harness runs the ISO tests. No `AGENTS.md`.
+- **.dotfiles** (the machine side: `loadouts/t2/`, the T2 setup and
+  scripts; `loadouts/repos/.loadout/kait2en-dev.ts`, this dev setup;
+  `docs/t2-macbook.md`, the machine's companion doc): `~/.local/share/chezmoi`,
+  chezmoi's source folder and the repo's only clone, whose main checkout
+  stays on `master` and is what this machine applies. Its own `AGENTS.md`
+  says how it's worked on (`workmux` worktrees in
+  `~/.local/share/chezmoi__worktrees`).
+
+Upstream, read-only (plain clones; read them, never edit or push):
+
+- **KaiT2en** (the drivers and tools): `~/Repos/gh/kaiT2en/KaiT2en-Fedora`.
+  `kait2en-sync` reads it.
+- **omarchy-pkgs** (Omarchy's package recipes: the stable `_commit` in
+  `pkgbuilds/omarchy/PKGBUILD`, `linux-omarchy`'s PKGBUILD and patches):
+  `~/Repos/gh/omacom/omarchy-pkgs`. Read what's current from its
+  `origin/master` (`git show origin/master:<path>`, after a fetch), never
+  from the working tree, which nothing updates (see "Open issues").
+- **Omarchy upstream** (release diffs, migrations, shell QML):
+  `~/Repos/gh/omacom/omarchy`, a plain https clone of
+  `https://github.com/basecamp/omarchy.git`, default branch `quattro`,
+  releases tagged `vX.Y.Z`. Read it after `git fetch --tags origin`, with
+  `git show <tag>:<path>`, never by checking tags out.
+- **libvfio-user** (the fake T2 hardware of the ISO tests, built):
+  `~/Repos/gh/nutanix/libvfio-user`.
+
+## Where a request goes
+
+| The request is about… | Repo |
+|---|---|
+| a T2 package: a driver, a daemon, a tool, its tab in the T2 panel, the pacman repo, KaiT2en updates | `t2-arch-packages` |
+| what an Omarchy install does on a T2 Mac: `fix-t2.sh`, the repo in `pacman.sh`, services a feature needs | the omarchy fork |
+| building or testing the ISO | the omarchy-iso fork (and see `docs/iso.md`) |
+| one machine's preferences: the charge limit, key swaps, picking Hybrid once, Touch ID's finger | `.dotfiles` (`loadouts/t2/`) |
+| how these agents work: this file, its docs, the session's permissions | `omarchy-t2-hq` |
+
+A message starting with a repo and a colon goes there, no guessing:
+`packages:`, `omarchy:`, `iso:`, `dotfiles:`, `hq:`; the rest is the task.
+Unsure which repo, or a request that spans several: say which you'd touch
+and ask first.
+
+## General rules
+
+These hold in every repo above. The repos' own `AGENTS.md` and `CLAUDE.md`
+add only what's true of that repo.
+
+- **Git**: run `git commit` or `git push` only when the user explicitly asks
+  in that turn, never from "go" or a finished task. Commits follow the
+  existing style: short, lowercase, imperative, why over what. A push
+  pushes the current branch, within what `docs/worktrees.md` allows each
+  repo.
+- **Public repos**: `t2-arch-packages`, the two forks, `.dotfiles` and this
+  one are public, and so is their history. Nothing in them names the
+  owner's employer, its clients or their tools, a work machine or its
+  hostname. No secret goes into any repo (the signing key and its
+  passphrase are in 1Password).
+- **Explicit over implicit** at every design fork: no auto-detection, no
+  fallbacks, no heuristics; errors over guesses. A question ("is this ok?")
+  means assess first and propose, don't jump to code.
+- **Linux AND macOS** where a repo runs on both (`.dotfiles`): macOS ships
+  BSD tools: no `\|` in a BRE (`sed -nE` with `|`); `cat -A`, bare `sed -i`,
+  `timeout` and GNU `readlink -f` are absent or differ; `script` takes its
+  arguments the other way round; `printenv` takes one name. The T2 repos
+  themselves run on Arch only.
+- **Writing style** everywhere (comments, docs, READMEs, agent files):
+  succinct, direct, present tense, no important detail dropped. The user
+  docs for other T2 owners are in plain language (t2-arch-packages'
+  `CLAUDE.md`, "The docs are split by reader").
+
+## The project's rules
+
+- **Software goes in packages, settings in the fork, preferences in the
+  dotfiles** (the owner, 2026-11-16, sharpened 2026-11-17). Sleep hooks,
+  udev rules, units, watchers and uwsm env snippets ship with a package;
+  enabling a service a feature needs is the fork's `fix-t2.sh`, never the
+  dotfiles' (a VM install once showed Sidecar dead on a fresh install
+  because only the dotfiles enabled `t2-ave`); something per user goes in
+  `t2-omarchy-setup` (a package). The dotfiles keep only preferences,
+  options and per-person setup. Ask of each piece "would another T2 owner
+  need this?": if so, it's the fork's or the packages'.
+- **Every package a T2 Mac should have is a dependency of `t2-mac`** (or
+  `t2-mac-hybrid` for the dual-GPU models): the fork's `fix-t2.sh`
+  installs only those two, and the dotfiles list no T2 packages. A new
+  package joins `t2-mac` with a `pkgver` bump, published after the package;
+  `fix-t2.sh` only runs at install, so what an installed Mac needs too also
+  goes in the dotfiles' `t2-*` scripts.
+- **Nothing goes upstream.** It's a personal project: the fork keeps one
+  branch, and KaiT2en's README rejects AI-written PRs and issues, so
+  anything for KaiT2en is the owner's to write. KaiT2en's trademark forbids
+  its name or logo on published forks: keep them out of repo names, package
+  names, ids and code (attribution stays: the license requires it). No
+  owner's name in plugin ids or code either.
+- **Building is allowed, at idle priority.** The owner's Claude Code user
+  settings allow `makepkg`, `cargo build` and `make`. Run every heavy build
+  (makepkg, DKMS and guard tests, `kait2en-sync kernel`, cargo,
+  `omarchy-iso-make`) as `nice -n 19 ionice -c3 <command>`: at normal
+  priority they made the desktop sluggish (2026-11-19); say so before a long
+  build on battery.
+- **The owner runs what needs privileges or publishes.** For sudo, a device
+  (writing the ISO to a stick), `pacman -U`, a `needs_sudo` loadout script,
+  `gh release upload`/`delete-asset`, the release's `repo-add` or
+  `docker stop`: prepare and check it, hand over one copy-pasteable command
+  (a script file if it would wrap), and verify after they report. Never
+  `tmux send-keys` it into their panes.
+- **Findings first.** After an investigation, report and recommend, then
+  wait: no notes, commits or pushes in the same step (2026-11-15).
+- **Clone with `gclone`** (`~/.config/zsh/plugins/repos/repos.plugin.zsh`)
+  into `~/Repos/<host>/<owner>/<repo>`; non-interactively
+  `zsh -c 'source …; gclone <url> </dev/null'`. No GitHub forks or
+  publishing unless asked.
+
+## How the repos depend on each other
+
+- **The fork sits on Omarchy's stable release**: the T2 commits on the
+  commit Omarchy's stable package is built from (the `_commit` in
+  omarchy-pkgs' `pkgbuilds/omarchy/PKGBUILD`, read from `origin/master`),
+  rebased onto the next one at each release, before an ISO. Upcoming
+  upstream changes are watched through `upstream/quattro` (its
+  migrations), not a branch.
+- **An installed Mac never runs the fork's migrations**: it follows
+  upstream's stable channel after the first `omarchy update`. What an
+  installed Mac needs from a change ships in a package (its install
+  script) or the dotfiles' `t2-*` scripts.
+- **The ISO** is built in the omarchy-iso fork from the omarchy fork's
+  worktree and an omarchy-pkgs checkout, and tested with libvfio-user:
+  `docs/iso.md`.
+- **linux-omarchy's own patches** on drivers the DKMS packages rebuild are
+  tracked in t2-arch-packages (`bin/omarchy-patch-check`,
+  `omarchy-patches.json`) against omarchy-pkgs' `origin/HEAD`.
+- **The dotfiles' `t2-*` scripts** and `docs/t2-macbook.md` follow what the
+  packages and the fork do. A `.dotfiles` manifest change (`machines/`, a
+  `*.loadout.ts`) also makes the lock of `.dotfiles`' private child repo,
+  on another machine, stale: once it's merged, the child is recompiled and
+  its lock committed, as its own `AGENTS.md` says, or that machine's
+  loadout refuses to run.
+
+## Open issues
+
+- **The ISO's omarchy-pkgs recipe is pinned to nothing.** The ISO build
+  copies `pkgbuilds/omarchy*` from the checkout's working tree, which
+  `kait2en-dev` only fetches, never moves: on 2026-12-02 it was 2,871
+  commits behind `origin/master` (same stable `_commit`, older packaging:
+  `omarchy-settings` `pkgrel` 2 against 3). `origin/master` may carry
+  recipe changes the stable channel doesn't have yet, so the fix is to name
+  the commit an ISO builds from, not to pull. See `docs/iso.md`.
+
+## More, when the task needs it
+
+- Feature worktrees in these repos: making one, the user's window on it,
+  how each repo is merged and pushed, finishing a feature, abandoning a
+  session: `docs/worktrees.md`.
+- Building and testing the ISO: `docs/iso.md`.
+- What the last reinstall and ISO showed, and what's left to check:
+  `docs/status.md`.
+- What's done, what's next and what's not being done, in order of value:
+  `docs/roadmap.md`.
+- Facts about Omarchy, the fork and installs that cost time to learn:
+  `docs/facts.md`. The drivers' and packages' own are in t2-arch-packages'
+  `CLAUDE.md`.
+- The machine: `.dotfiles`' `docs/t2-macbook.md`. How the fork's install,
+  the running system and updates fit together, for T2 owners:
+  t2-arch-packages' `docs/omarchy-integration.md`.
