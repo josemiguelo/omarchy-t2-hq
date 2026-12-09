@@ -5,12 +5,9 @@
       "Read(~/Repos/gh/omacom/**)",
       "Read(~/Repos/gh/kaiT2en/**)",
       "Read(~/Repos/gh/nutanix/**)",
-      "Read(~/.local/share/chezmoi/**)",
-      "Read(~/.local/share/chezmoi__worktrees/**)",
       "Read(~/.local/state/omarchy-t2-hq/**)",
       "Read(~/.cache/t2-arch-packages/**)",
       "Edit(~/Repos/gh/josemiguelo/*/all_worktrees/**)",
-      "Edit(~/.local/share/chezmoi__worktrees/**)",
       "Edit(~/.cache/t2-arch-packages/**)",
       "Bash(cd:*)",
       "Bash(workmux add:*)",
@@ -26,7 +23,6 @@
       "Bash(git push:*)"
     ],
     "deny": [
-      "Edit(~/.local/share/chezmoi/**)",
       "Edit(~/Repos/gh/josemiguelo/*/all_worktrees/main/**)",
       "Edit(~/Repos/gh/josemiguelo/*/all_worktrees/master/**)",
       "Edit(~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable/**)",

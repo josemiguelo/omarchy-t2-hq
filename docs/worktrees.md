@@ -22,7 +22,7 @@ worktree and its own commit.
    | `t2-arch-packages` | `git -C ~/Repos/gh/josemiguelo/t2-arch-packages worktree add -b <feature> all_worktrees/<feature> main` | `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/<feature>` | `t2pkgs` |
    | the omarchy fork | `git -C ~/Repos/gh/josemiguelo/omarchy worktree add -b <feature> all_worktrees/<feature> t2-kait2en-stable` | `~/Repos/gh/josemiguelo/omarchy/all_worktrees/<feature>` | `omarchy` |
    | the omarchy-iso fork | `git -C ~/Repos/gh/josemiguelo/omarchy-iso worktree add -b <feature> all_worktrees/<feature> t2-kait2en` | `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/<feature>` | `iso` |
-   | `.dotfiles` | `cd ~/.local/share/chezmoi && workmux add <feature> --headless` (without workmux's windows or agent: you are the agent) | `~/.local/share/chezmoi__worktrees/<feature>` | `loadouts` |
+   | `.dotfiles` | `cd ~/Repos/gh/josemiguelo/dotfiles/all_worktrees/master && workmux add <feature> --headless` (without workmux's windows or agent: you are the agent) | `~/Repos/gh/josemiguelo/dotfiles/all_worktrees/<feature>` | `loadouts` |
    | `omarchy-t2-hq` | none: this session's own worktree is its part of the feature, on the session's branch | `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION` | `t2hq` |
 
 3. **A window for the user**: a shell in the worktree, in this session,
@@ -77,9 +77,12 @@ worktree and its own commit.
   new stable release rewrites it: that push is `--force-with-lease`, only
   when the user asks.
 - **The omarchy-iso fork**: a fast-forward of `t2-kait2en`, then push it;
-  no other branch. `quattro` is never edited: it follows upstream.
+  no other branch. `quattro` is never edited: it follows upstream. A rebase
+  onto upstream's next ISO release rewrites `t2-kait2en`: that push is
+  `--force-with-lease`, only when the user asks.
 - **`.dotfiles`**: `workmux merge --cleanup` from the worktree. The main
-  checkout's uncommitted `machines/state/<machine>.json`, which loadout
+  checkout's (`~/Repos/gh/josemiguelo/dotfiles/all_worktrees/master`)
+  uncommitted `machines/state/<machine>.json`, which loadout
   writes, stops it: `git stash` it for the merge and pop it after, never
   commit it unasked. Then `loadout chezmoi diff` and `loadout config apply`
   from the main checkout, never plain `chezmoi`: it reads a build of

@@ -73,15 +73,18 @@ and the bare repo is two folders up):
   installer picks `linux-omarchy` on T2, the build trusts the repo key, the
   installer populates hardware keyrings in a transient unit):
   `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en`, with
-  `upstream` = `omacom/omarchy-iso`. Also `all_worktrees/quattro`, a copy of
-  upstream's, whose newer test harness runs the ISO tests. No `AGENTS.md`.
+  `upstream` = `omacom/omarchy-iso`, rebased onto upstream's ISO release
+  tag at each Omarchy release (`v1.1.2` for 4.6); its own test harness runs
+  the ISO tests. Also `all_worktrees/quattro`, a copy of upstream's, never
+  edited. No `AGENTS.md`.
 - **.dotfiles** (the machine side: `loadouts/t2/`, the T2 setup and
   scripts; `loadouts/repos/.loadout/kait2en-dev.ts`, this dev setup;
-  `docs/t2-macbook.md`, the machine's companion doc): `~/.local/share/chezmoi`,
-  chezmoi's source folder and the repo's only clone, whose main checkout
-  stays on `master` and is what this machine applies. Its own `AGENTS.md`
-  says how it's worked on (`workmux` worktrees in
-  `~/.local/share/chezmoi__worktrees`).
+  `docs/t2-macbook.md`, the machine's companion doc): a bare clone in
+  `~/Repos/gh/josemiguelo/dotfiles` (in `~/.local/share/chezmoi` until
+  2026-12-08), whose main checkout, `all_worktrees/master`, is chezmoi's
+  source and what this machine applies. Its own `AGENTS.md` and
+  `docs/worktrees.md` say how it's worked on (`workmux` worktrees beside
+  `master`, `all_worktrees/<feature>`).
 
 Upstream, read-only (plain clones; read them, never edit or push):
 

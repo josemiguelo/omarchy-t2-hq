@@ -53,7 +53,8 @@ before starting.
      runs once; a failure retries next boot). The fix applies from the second boot. Tested on
      this Mac (2026-11-15) by removing the override and rebooting: the unit built the same
      table and the image before the login (+14 s, that boot only), and the next boot loaded it
-     with no ACPI errors and skipped the unit. Not in an ISO yet.
+     with no ACPI errors and skipped the unit. In the 2026-12-08 ISO (installed on fake T2
+     hardware only).
 2. **`brcmfmac` Wi-Fi patches** (`patches/runtime/wireless`): **done 2026-11-12**, at the existing pin `27fd5c9` (patches 0001-0024): `t2-bluetooth-dkms`
    became `t2-wireless-dkms`. **Re-pinned 2026-11-16 to `7e9903c`** (0001-0027): 0025 (BCM4364 rev 3 antenna SKU, iMacs) and 0026 (BCM4377 ASPM, PCIe Bluetooth)
    don't touch this Mac; 0027 (brcmfmac inband deep sleep) only switches on when the firmware
@@ -72,9 +73,9 @@ before starting.
    scriptlet and state path, so the upgrade runs neither `pre_remove` (which deletes every
    firmware file it listed; the ~148 `brcm/*apple*` files are unowned) nor `post_install`. A new
    name with `replaces` would have removed the old package and the firmware with it. The fork's
-   `install/hardware/pacman.sh` no longer adds `[arch-mact2]`; the ISO builder still uses it at
-   build time (the live ISO's `linux-t2`), and its `ship-sync-databases.sh` stops shipping
-   `arch-mact2.db` since the fork no longer names it.
+   `install/hardware/pacman.sh` no longer adds `[arch-mact2]`, and since `v1.1.2` (the
+   omarchy-iso fork's base from 2026-12-08) neither does the ISO builder's pacman
+   configuration.
 5. **dGPU power, hybrid graphics** (`modules/t2gmux`, `patches/runtime/gpu-runtime-pm`,
    `apps/t2-hybrid-gpu-control`): first deferred to linux-omarchy 7.3 (2026-11-12), then **done on
    7.2.15 after all** (the owner, 2026-11-15: Omarchy's 7.3 move, omarchy-pkgs#1421, has sat as a
@@ -137,7 +138,8 @@ before starting.
      `auto` broadly: exclude this path if it's ever ported.
    - **The fork** (`ebbfbf798`) installs the four packages on dual-GPU Macs (found by PCI class in
      sysfs, which doesn't wake the dGPU) and leaves the boot GPU alone; the dotfiles'
-     `t2-hybrid-boot` switches to hybrid. Not in an ISO yet.
+     `t2-hybrid-boot` switches to hybrid. In the 2026-12-08 ISO (installed on fake T2 hardware
+     only, which has no second GPU: not exercised).
    - **Why it matters:** the panel (eDP) is wired to the AMD dGPU at boot, so it never sleeps
      (`power/control` = `on`, D0): **32 W on battery** measured 2026-11-12 (~1.8 h). In hybrid mode
      the Intel iGPU drives the panel and Hyprland, and the dGPU sits in D3cold until an app asks
@@ -314,8 +316,8 @@ before starting.
      it), but an install right after a publish got theirs (the CDN served the old database):
      replace it with `pacman -S t2-arch-packages/t2-touchid`. `epoch=1` would make ours outrank it
      everywhere, if it bites again.
-   - **Not done**: an ISO with it (the fork installs and enables `t2-touchid`; `libfprint-git`
-     and fprintd are in its offline list for the setup).
+   - **In the 2026-12-08 ISO** (installed on fake T2 hardware only, which has no Touch ID: the
+     fork installs and enables `t2-touchid`; `libfprint-git` and fprintd are in its offline list).
 10. **Keyboard backlight idle fade** (`apps/t2-kbd-backlight`): **done 2026-11-15** (pin `c9e24f7`; one real commit, fb187c0). Not auto-brightness: it fades the
    keyboard backlight out after 30 s without keyboard, trackpad or Touch Bar input and back on the
    next, and sets the level back before suspend. A root system service, through UPower's
@@ -383,7 +385,7 @@ before starting.
      panel's Ambient Light tab (in the package): the service switch, True Tone with its strength,
      automatic brightness, the live reading, forgetting the learned curve. Its evening mode is
      left off (night light does it). The fork's `fix-t2.sh` installs it and enables the user
-     service globally (`aaa3b48d9`); not in an ISO yet.
+     service globally (`aaa3b48d9`); in the 2026-12-08 ISO (installed on fake T2 hardware only).
 13. **`t2-services`**: **done 2026-11-16** , both over
    the T2 link `t2-touchid`'s udev rule brings up (upstream's `t2-services-common` does the same
    and is otherwise Fedora migration scripts: not packaged).
