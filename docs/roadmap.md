@@ -86,8 +86,9 @@ before starting.
    `vga_switcheroo: enabled`, the dGPU's `power/control` now `auto` (`active`: it drives the
    panel), `gmux_backlight` kept (t2-truetone drives it), deep sleep and wake fine (0008 logs the
    VBIOS-trained UCLK levels on resume). `apple_gmux` is skipped by `t2gmux-dkms`' modprobe
-   `install` line where t2gmux exists, and a `softdep amdgpu pre: t2gmux` loads it first (in the
-   initramfs too). DKMS builds amdgpu in about 5-9 min (988 objects, a ~3 GB build tree, 8.9 MB
+   `install` line where t2gmux exists, and a `softdep amdgpu pre: t2gmux` loads it first. In the
+   initramfs that softdep does nothing (the `kms` hook leaves the DKMS amdgpu out): since
+   `t2gmux-dkms` 0.9.r35-4 its own mkinitcpio drop-in puts `t2gmux` there. DKMS builds amdgpu in about 5-9 min (988 objects, a ~3 GB build tree, 8.9 MB
    installed), on every kernel update; the package carries only `drivers/gpu/drm/amd` (536 MB in
    /usr/src). `Fence fallback timer expired on ring sdma0` twice at boot, as on 2026-11-12 with the
    stock driver: watch. `t2gmux-dkms` 2 carried an ordering patch of ours (gmux as a
