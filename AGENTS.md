@@ -228,11 +228,6 @@ add only what's true of that repo.
   T2 Macs on Limine. The omarchy-iso fork isn't moved to 4.6's installer yet
   either.
 
-- **`t2gmux-dkms` doesn't protect itself from 4.6's MacBookPro16,1 GPU
-  order** (`docs/facts.md`): undone by hand on this Mac, and the rebased
-  fork skips it, but any other T2 16,1 that runs upstream's migration gets
-  `apple_gmux` in its initramfs.
-
 ## More, when the task needs it
 
 - Feature worktrees in these repos: making one, the user's window on it,

@@ -18,8 +18,11 @@ to learn. The drivers' and packages' own are in t2-arch-packages'
   templates only): the fork has to call it itself.
 - 4.6's MacBookPro16,1 GPU order (`install/hardware/apple/fix-mbp16-1-gpu-order.sh`, migration
   `1795986613`) loads `apple_gmux` from the initramfs with `force_igd=1`. `t2gmux-dkms`'s modprobe
-  rule keeps `apple_gmux` off only when `t2gmux.ko` is in the same image, which it isn't, so
-  `apple_gmux` would take the gmux: no dGPU power-off, and `force_igd` over `t2-boot-gpu`.
+  rule keeps `apple_gmux` off only when `t2gmux.ko` is in the same image; before `t2gmux-dkms`
+  0.9.r35-4 it wasn't (the `kms` hook leaves the DKMS `amdgpu` out, so its softdep never pulled
+  `t2gmux` in), and `apple_gmux` would take the gmux: no dGPU power-off, and `force_igd` over
+  `t2-boot-gpu`. Since -4 the package's `/etc/mkinitcpio.conf.d/apple-t2-gmux.conf` puts
+  `t2gmux` in every image whose kernel has it.
 - 4.6 ignores a closed lid on external power (`30-lid-external-power.conf`, `omarchy-settings`):
   it only locks. Replaces Plymouth with its own boot splash (in the busybox initramfs; it gives
   up after 5 s and the prompt falls back to the console; `plymouth.enable=0` turns it off) and
