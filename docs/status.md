@@ -71,7 +71,13 @@ ring sdma0` (twice at boot); `t2sc-rx` hung-task warnings (seen on 7.2 too).
 **The fork** is rebased onto 4.6's stable commit `1b37ae97a` and pushed (`t2-kait2en-stable`
 at `ed152c758`): the 40 T2 commits, plus three for 4.6 (the T2 repo's two calls back, the T2 chip
 found with `omarchy-hw-pci`, 4.6's MacBookPro16,1 GPU order left out). Its tests for those areas
-pass on this Mac. No 4.6 ISO is built: see AGENTS.md, "Open issues".
+pass on this Mac.
+
+**The ISO** is on 4.6 too: the omarchy-iso fork's 5 commits rebased onto upstream's `v1.1.2` (4.6's
+ISO), plus no T2 "Try Omarchy" layer, built from the fork and omarchy-pkgs `8c263bce` (the 4.6.0
+release) and installed on fake T2 hardware as a MacBookPro16,1 (`docs/iso.md`): Limine, the T2
+arguments, `t2-mac` and its DKMS modules on 7.3.6-15; 165 of 172 acceptance checks, none of the
+failures T2's. Not yet installed on the Mac.
 
 
 Reinstalled on 2026-11-11 from a `--stable` ISO built from both `t2-kait2en` branches (the

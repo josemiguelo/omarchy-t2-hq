@@ -16,6 +16,12 @@ to learn. The drivers' and packages' own are in t2-arch-packages'
 - 4.6 deleted `install/hardware/pacman.sh` and both calls to it (the hardware step, and the one
   after the final `pacman.conf` restore, which `omarchy-apply-pacman` now does from the channel
   templates only): the fork has to call it itself.
+- 4.6 installs boot systemd-boot on UEFI, except Intel Macs, which keep Limine twice over: the
+  ISO's installer allows systemd-boot only when `not _is_apple_t2_hardware()` (`phases_impl.py`
+  `_systemd_boot_possible`, DMI maker "Apple"), and `omarchy-boot-switch` refuses "Intel Macs
+  keep Limine: their firmware needs testing with systemd-boot first". So `t2-kernel-args`, which
+  writes only `/etc/limine-entry-tool.d/t2-mac.conf`, covers every T2 install; if upstream lifts
+  that, it needs `omarchy-boot-cmdline` (both loaders' formats) and `omarchy-boot-rebuild`.
 - 4.6's MacBookPro16,1 GPU order (`install/hardware/apple/fix-mbp16-1-gpu-order.sh`, migration
   `1795986613`) loads `apple_gmux` from the initramfs with `force_igd=1`. `t2gmux-dkms`'s modprobe
   rule keeps `apple_gmux` off only when `t2gmux.ko` is in the same image; before `t2gmux-dkms`

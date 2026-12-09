@@ -212,21 +212,11 @@ add only what's true of that repo.
 
 ## Open issues
 
-- **The ISO's omarchy-pkgs recipe is pinned to nothing.** The ISO build
-  copies `pkgbuilds/omarchy*` from the checkout's working tree, which
-  `kait2en-dev` only fetches, never moves: on 2026-12-02 it was 2,871
-  commits behind `origin/master` (same stable `_commit`, older packaging:
-  `omarchy-settings` `pkgrel` 2 against 3). `origin/master` may carry
-  recipe changes the stable channel doesn't have yet, so the fix is to name
-  the commit an ISO builds from, not to pull. See `docs/iso.md`.
-
-- **Fresh 4.6 installs boot systemd-boot, and `t2-kernel-args` only writes
-  Limine's drop-in** (2026-12-08). A T2 Mac installed from a 4.6 ISO would
-  boot without the T2 kernel arguments (`pci=noaer pcie_ports=compat`,
-  forced ASPM, …): `t2-kernel-args` needs a systemd-boot path
-  (`/etc/cmdline.d/`, `omarchy-boot-rebuild`), or the omarchy-iso fork keeps
-  T2 Macs on Limine. The omarchy-iso fork isn't moved to 4.6's installer yet
-  either.
+- **The ISO's acceptance failures have no stock baseline** (2026-12-08):
+  "apps shortcut opens", "CUPS activates on demand" and "the layout map shows
+  its keys" failed on the fork's 4.6 ISO with nothing T2 in them; a stock
+  4.6 ISO under the same test would show whether upstream fails them too
+  (`docs/iso.md`).
 
 ## More, when the task needs it
 

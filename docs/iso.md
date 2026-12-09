@@ -12,23 +12,30 @@ at idle priority (`nice -n 19 ionice -c3`).
    `git -C ~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable merge-base --is-ancestor <_commit> HEAD`.
    If not, the fork needs its rebase first (the user's call: it rewrites
    the pushed branch).
-2. **The omarchy-pkgs checkout the build reads**: `--local-source` mounts it
-   and the build copies `pkgbuilds/omarchy` and `pkgbuilds/omarchy-settings`
-   from its **working tree**, which nothing updates. Say which commit it's
-   at (`git -C ~/Repos/gh/omacom/omarchy-pkgs log --oneline -1`), how far
-   behind `origin/master` it is, and how the two recipes differ
-   (`git diff HEAD origin/master -- pkgbuilds/omarchy pkgbuilds/omarchy-settings`),
-   and let the user decide which commit to build from before starting.
-   Pinning this is an open issue (AGENTS.md).
+2. **The omarchy-pkgs commit the build reads**: `--local-source` mounts a
+   checkout and the build copies `pkgbuilds/omarchy` and
+   `pkgbuilds/omarchy-settings` from its **working tree**. Build from the
+   commit that released the stable version the fork sits on (`git log
+   origin/master -- pkgbuilds/omarchy/PKGBUILD`, "Release omarchy X.Y.Z"),
+   never the upstream clone's working tree, which nothing updates (it was
+   still at 4.5 on 2026-12-08). Make a local clone pinned there, which leaves
+   the read-only clone alone and keeps git for the ISO's
+   `omarchy_pkgs_commit`:
+   ```bash
+   git clone -q --shared --no-checkout ~/Repos/gh/omacom/omarchy-pkgs ~/.cache/omarchy-iso/omarchy-pkgs-<commit>
+   git -C ~/.cache/omarchy-iso/omarchy-pkgs-<commit> checkout -q <commit>
+   ```
+   4.6.0 is `8c263bce` (`omarchy` and `omarchy-settings` 4.6.0-1).
 
 ## Building
 
-In `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en` (about 45
-minutes):
+In `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en` (about 30-45
+minutes; the load average passes 90, and a lost key-release once turned typing
+into Super shortcuts, so build when the owner isn't typing):
 
 ```bash
 nice -n 19 ionice -c3 bin/omarchy-iso-make --keep-pkg-cache --no-boot-offer \
-  --local-source ~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable ~/Repos/gh/omacom/omarchy-pkgs \
+  --local-source ~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable ~/.cache/omarchy-iso/omarchy-pkgs-<commit> \
   --stable
 ```
 
@@ -37,7 +44,18 @@ label is the recipe's, but its files are the worktree's; the ISO's
 `omarchy_pkgs_commit` records which omarchy-pkgs commit it used. A freshly
 pulled `archlinux:latest` ahead of the stable snapshot once stopped the
 build (2026-11-12); the fork's `builder/build-iso.sh` runs `-Syuu` since, so
-the container also downgrades to the channel.
+the container also downgrades to the channel. `--stable` builds only
+`omarchy` and `omarchy-settings` from the checkouts and takes everything else
+(the boot packages included) as published on stable; upstream's `--rehearsal`
+is the same mechanism on edge.
+
+The fork builds no T2 layer for "Try Omarchy" (the live session from the
+stick): upstream makes it by running `fix-t2.sh` with package installs
+stubbed, and the fork's ends with `t2-kernel-args`, which that never
+installs (the 2026-12-08 build stopped there); its drivers are for
+`linux-omarchy` anyway, and the live session runs `linux-t2`. Try on a T2
+Mac sets the packages up live instead. `ERROR: the intel-sof-laptop layer
+deletes files from the image` is upstream's and doesn't stop the build.
 
 ## Testing on fake T2 hardware
 
@@ -46,29 +64,34 @@ About 40 minutes:
 ```bash
 VFIO_USER_SERVER=~/Repos/gh/nutanix/libvfio-user/build/samples/gpio-pci-idio-16 \
 OMARCHY_PATH=~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable \
-nice -n 19 ionice -c3 bin/omarchy-iso-test <iso> --fake-pci 106b:1802:088000 --no-preview
+nice -n 19 ionice -c3 bin/omarchy-iso-test <iso> --fake-pci 106b:1802:088000 \
+  --smbios "manufacturer=Apple Inc.,product=MacBookPro16,,1" --no-preview
 ```
 
+`--smbios` is needed since 4.6: the installer keeps Macs on Limine by the DMI
+maker, so a VM without it installs systemd-boot, which no T2 Mac gets (a
+literal comma is `,,`).
+
 `--reuse-base --keep-running`, then `ssh omarchy@127.0.0.1 -p 2222` with the
-run's `id_ed25519`, keeps the VM up to look around. Expected VM-only
-failures: `t2-wifi-firmware` (no macOS volume) and `systemd-modules-load`
-(`apple_t2_vhci_hcd`: a fake 106b:1802 has no bridge). QEMU and
+run's `id_ed25519` (in the run's `test-runs/<iso>-…-hw-<hash>/`), keeps the
+VM up to look around; stop it with its QEMU and the `gpio-pci-idio-16`
+server. Check inside: `omarchy-boot-backend` says `limine`,
+`/etc/limine-entry-tool.d/t2-mac.conf` and the T2 arguments in
+`/proc/cmdline`, `t2-mac` and `dkms status`. Expected VM-only failures:
+`t2-wifi-firmware` (no macOS volume), `t2-touchbar-session@1000` (no Touch
+Bar), and "could not load the APFS driver" in the install log. QEMU and
 libvfio-user's build deps are the machine's `omarchy_iso_test_deps`.
 
-**No baseline yet** for three on-screen checks that failed on the
-2026-11-12 build, the same on a rerun: "style submenu is visible", "menu
-opens on temporary monitor", "notification content is visible". The fork's
-diff to the stable commit touches none of that: build a stock stable ISO
-from the same stable commit and run the same test to see whether upstream
-fails them too (the harness is omarchy-iso's newer `quattro`, the tests are
-the release tree's).
+**2026-12-08, the fork on 4.6 (`v1.1.2`):** 165 of 172 checks passed; the
+T2 setup was right (Limine, the arguments, `t2-mac` and its DKMS modules on
+7.3.6-15, no `t2-mac-hybrid` without a second GPU). Three browser checks fail
+upstream's own way: 4.6.0 installs Google Chrome while its
+`test/acceptance.d/system-test.sh` expects Chromium. "apps shortcut opens",
+"CUPS activates on demand" and "the layout map shows its keys" failed with
+nothing T2 in them; unconfirmed against a stock ISO.
 
-## Writing and installing
-
-The user writes the stick (a device: AGENTS.md, "The project's rules"):
-raw, `dd` then a compare, never sparse. Before booting it, check it holds a
-stable build: `grep -E '^omarchy(-settings)?(-dev)? ' /run/media/$USER/OMARCHY_*/arch/pkglist.x86_64.txt`
-lists `omarchy-settings`, not `omarchy-settings-dev`. The rest of a
-reinstall, and what past ones showed, is in `.dotfiles`' `docs/t2-macbook.md`
-("Reinstalling"): install **into the free space beside macOS**, whose volume
-holds the Wi-Fi firmware.
+The three on-screen checks that failed on the 2026-11-12 build ("style
+submenu is visible", "menu opens on temporary monitor", "notification content
+is visible") passed on 2026-12-08, with `v1.1.2`'s harness. The harness is the
+fork's own since the rebase; the tests are the release tree's
+(`OMARCHY_PATH`).
