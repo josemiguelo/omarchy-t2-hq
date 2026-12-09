@@ -76,8 +76,8 @@ pass on this Mac.
 **The ISO** is on 4.6 too: the omarchy-iso fork's 5 commits rebased onto upstream's `v1.1.2` (4.6's
 ISO), plus no T2 "Try Omarchy" layer, built from the fork and omarchy-pkgs `8c263bce` (the 4.6.0
 release) and installed on fake T2 hardware as a MacBookPro16,1 (`docs/iso.md`): Limine, the T2
-arguments, `t2-mac` and its DKMS modules on 7.3.6-15; 165 of 172 acceptance checks, none of the
-failures T2's. Not yet installed on the Mac.
+arguments, `t2-mac` and its DKMS modules on 7.3.6-15; 165 of 172 acceptance checks; upstream's stock
+4.6 ISO fails the same six non-T2 ones, the seventh is the VM-only T2 units. Not yet installed on the Mac.
 
 
 Reinstalled on 2026-11-11 from a `--stable` ISO built from both `t2-kait2en` branches (the

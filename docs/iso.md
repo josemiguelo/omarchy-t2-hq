@@ -86,9 +86,11 @@ libvfio-user's build deps are the machine's `omarchy_iso_test_deps`.
 T2 setup was right (Limine, the arguments, `t2-mac` and its DKMS modules on
 7.3.6-15, no `t2-mac-hybrid` without a second GPU). Three browser checks fail
 upstream's own way: 4.6.0 installs Google Chrome while its
-`test/acceptance.d/system-test.sh` expects Chromium. "apps shortcut opens",
-"CUPS activates on demand" and "the layout map shows its keys" failed with
-nothing T2 in them; unconfirmed against a stock ISO.
+`test/acceptance.d/system-test.sh` expects Chromium. Upstream's stock 4.6
+ISO (`v1.1.2`'s default build, a plain VM, the same tests) fails the same
+six: those three, "mozc browser opens", "apps shortcut opens", "CUPS
+activates on demand" and "the layout map shows its keys" (167 passed). So
+the T2 ISO's only failures of its own are the VM-only units above.
 
 The three on-screen checks that failed on the 2026-11-12 build ("style
 submenu is visible", "menu opens on temporary monitor", "notification content

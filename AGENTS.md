@@ -212,11 +212,7 @@ add only what's true of that repo.
 
 ## Open issues
 
-- **The ISO's acceptance failures have no stock baseline** (2026-12-08):
-  "apps shortcut opens", "CUPS activates on demand" and "the layout map shows
-  its keys" failed on the fork's 4.6 ISO with nothing T2 in them; a stock
-  4.6 ISO under the same test would show whether upstream fails them too
-  (`docs/iso.md`).
+None (2026-12-08).
 
 ## More, when the task needs it
 
