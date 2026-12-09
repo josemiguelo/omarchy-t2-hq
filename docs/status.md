@@ -27,7 +27,10 @@ the panel lit without a failed link training, Wi-Fi reconnected in ~5 s.
   files were removed before the first reboot (its done marker kept); the rebased fork skips it.
   `t2gmux-dkms` 0.9.r35-4 (published 2026-12-08) puts `t2gmux` in the initramfs itself: on the
   next boot it found the gmux 3 ms after `/init`, before the disk unlock, and no `apple_gmux`
-  loaded.
+  loaded. One boot with the migration's three files put back (`force_igd=1` on the command
+  line, `apple_gmux` in the initramfs `MODULES`, the `i915` softdep) gave the same:
+  `t2gmux` bound between `t2sbs` and `thunderbolt`, `apple_gmux` never loaded, amdgpu used
+  GMUX for runtime PM; the files were removed again.
 - 4.6 ignores the lid on external power (`omarchy-settings`'
   `/etc/systemd/logind.conf.d/30-lid-external-power.conf`): the dotfiles' `omarchy-lid-suspend`
   (`40-lid-suspend-on-power.conf`, `.dotfiles` `4a3b227`) puts suspend back.
