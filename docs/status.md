@@ -10,8 +10,8 @@ The Mac is on Omarchy 4.6.0 stable (`omarchy` 4.6.0-1) and `linux-omarchy` 1:7.3
 steps: 4.6 first with the kernel held at 7.2.15 (`IgnorePkg`), then the kernel with the four
 `_kver` DKMS packages moved to 7.3.6 (t2-arch-packages `a328dc3`) and `t2-dkms-guard` 0.3, in
 one transaction the new guard checked (13 modules built). Every T2 module loads from
-`updates/dkms` on 7.3.6. The upgrade's helper scripts are in
-`~/.local/state/omarchy-t2-hq/upgrade-4-6/`.
+`updates/dkms` on 7.3.6. The upgrade's helper scripts (hold, before and after the reboot,
+lift, the GPU-order test) were deleted once it was done.
 
 **Checked after each reboot:** no failed units; greetd (which replaced SDDM) logs in
 automatically; the new boot splash takes the disk password on the T2 keyboard; `t2gmux` has the
@@ -36,6 +36,32 @@ the panel lit without a failed link training, Wi-Fi reconnected in ~5 s.
   (`40-lid-suspend-on-power.conf`, `.dotfiles` `4a3b227`) puts suspend back.
 - `t2-dkms-guard` 0.2 would have refused the 7.3 kernel even with the 7.3 packages in the same
   transaction; 0.3 checks the new versions (installed on its own first).
+- **The speakers lost their DSP** (noticed by ear, missed by the checks above, which looked at
+  units): after 4.6 (PipeWire 1.6.12, WirePlumber 0.5.19) the speaker graph was gone at login,
+  `wpctl status` showed only the mic filter, and apps played into the raw speaker node.
+  WirePlumber destroys a `node.dont-fallback` stream whose target isn't there yet unless it has
+  `node.linger`; PipeWire builds the graph before WirePlumber makes the speaker node (a restart
+  of PipeWire wins the race and hides it). `t2-dsp` 0.r15.6ddacd9-2 (t2-arch-packages
+  `6a2f646`) adds `node.linger` to every model's speaker output: after the next reboot both
+  graphs were up and the defaults. KaiT2en's graphs have the same setting (the owner's to
+  report).
+- The default input was the raw 3-mic node (`alsa_input.t2-16_1.RawMic`, priority 1728, above
+  the DSP mic's 850), where WirePlumber's history shows the DSP mic before; set back to
+  `audio_effect.t2-161-mic` with `wpctl set-default`.
+
+**Audited by effect, not by unit (2026-12-08, on 7.3.6-15),** after the DSP slipped through:
+every T2 HID device on its T2 driver (keyboard and trackpad `t2hid`, `t2_precision_trackpad`,
+`t2_trackpad_actuator`; Touch Bar `t2touchbar_kbd`/`_bl`); Touch ID matched a finger and told
+fprintd (PAM in `sudo`, `polkit-1`, `system-local-login`); Wi-Fi and Bluetooth on the DKMS
+drivers, the macOS firmware in `/lib/firmware/brcm`, the MX Master 3 and K15 Max connected; the
+charge limit 90 held at 85 % on AC (as documented: 80-85 %); fan targets set and followed; the
+dGPU in D3cold and both Thunderbolt controllers suspended; True Tone reading the sensor and
+computing gains, no other gamma client; AirShare visible on TCP and Bluetooth, t2-drop looking
+for senders; t2-ave connected to the T2's encode service, the encoder and `t2-sidecar` V4L2
+devices present; the camera's V4L2 devices present; no ACPI errors; the T2 panel on the bar
+with its 7 tabs; no failed or warning T2 unit. Left to the owner's hands: Force Click's second
+click, the Touch Bar's touch, the keyboard backlight's fade, True Tone's visible tint, a mic
+recording, a camera picture, one AirDrop or Quick Share transfer, one Sidecar session.
 
 **Not yet checked:** the i915 wake retrain as ported to 7.3 (it only runs when the panel doesn't
 answer after a wake: `gmux quirk: retraining` in the kernel log); Bluetooth LE devices
