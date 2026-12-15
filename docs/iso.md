@@ -46,7 +46,11 @@ nice -n 19 ionice -c3 bin/omarchy-iso-make --keep-pkg-cache --no-boot-offer \
 
 The output is `release/*-local-stable.iso`. The omarchy package's version
 label is the recipe's, but its files are the worktree's; the ISO's
-`omarchy_pkgs_commit` records which omarchy-pkgs commit it used. A freshly
+`omarchy_pkgs_commit` records which omarchy-pkgs commit it used. Since
+`v1.2.0` the build stops when the finished ISO lacks a package in
+`builder/required-packages.sh`: the fork lists its own T2 set there
+(`t2-mac` and what `fix-t2.sh` installs beside it) in place of upstream's,
+so a change to what `fix-t2.sh` installs changes that list too. A freshly
 pulled `archlinux:latest` ahead of the stable snapshot once stopped the
 build (2026-11-12); the fork's `builder/build-iso.sh` runs `-Syuu` since, so
 the container also downgrades to the channel. `--stable` builds only
@@ -87,10 +91,15 @@ server. Check inside: `omarchy-boot-backend` says `limine`,
 Bar), and "could not load the APFS driver" in the install log. QEMU and
 libvfio-user's build deps are the machine's `omarchy_iso_test_deps`.
 
-**4.6.1 (`v1.2.0`): not built or tested yet** (2026-12-15: both forks
-rebased, their unit tests run). What to look at first: `v1.2.0` bakes
-systemd-boot into the image, so on a Mac the installer swaps Limine in
-(`docs/facts.md`), which only an install proves.
+**2026-12-15, both forks on 4.6.1 (`v1.2.0`):** built in 22 minutes, tested
+in 10. 165 checks passed and the failures were 2026-12-08's (below), none
+new. `v1.2.0` bakes systemd-boot into the image, and the installer did swap
+Limine in before `fix-t2.sh` ran (`docs/facts.md`). In the installed system:
+Limine 12.11.3, all the T2 arguments in `/proc/cmdline`, `t2-mac` and its
+DKMS modules on 7.3.6-17, no `linux-t2`, no TPM and so no TPM2 unlock. The
+user units `t2-touchbar-panel` and `t2-touchid-notify` (its `.path` hit the
+start limit) failed too: the checks don't look at user units, so whether
+that's new isn't known; both run on the Mac.
 
 **2026-12-08, the fork on 4.6 (`v1.1.2`):** 165 of 172 checks passed; the
 T2 setup was right (Limine, the arguments, `t2-mac` and its DKMS modules on
