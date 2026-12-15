@@ -19,6 +19,7 @@ by its real path; nothing is linked or cloned in here.
   on each, how each is merged and pushed, finishing a feature, abandoning
   a session.
 - `docs/iso.md`: building and testing the ISO.
+- `docs/checks.md`: what a session should find, as a checklist it can run.
 - `docs/status.md`, `docs/roadmap.md`: where the project stood, and what's
   done, next and not done.
 - `docs/facts.md`: facts about Omarchy, the fork and installs.

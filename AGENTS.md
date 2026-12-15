@@ -94,7 +94,8 @@ Upstream, read-only (plain clones; read them, never edit or push):
   `pkgbuilds/omarchy/PKGBUILD`, `linux-omarchy`'s PKGBUILD and patches):
   `~/Repos/gh/omacom/omarchy-pkgs`. Read what's current from its
   `origin/master` (`git show origin/master:<path>`, after a fetch), never
-  from the working tree, which nothing updates (see "Open issues").
+  from the working tree, which nothing updates; an ISO builds from a
+  clone pinned to the release (`docs/iso.md`).
 - **Omarchy upstream** (release diffs, migrations, shell QML):
   `~/Repos/gh/omacom/omarchy`, a plain https clone of
   `https://github.com/basecamp/omarchy.git`, default branch `quattro`,
@@ -223,6 +224,9 @@ None (2026-12-08).
   how each repo is merged and pushed, finishing a feature, abandoning a
   session: `docs/worktrees.md`.
 - Building and testing the ISO: `docs/iso.md`.
+- What a session should find, to run after a change to omarchy-t2-hq,
+  `start-t2-change` or the session's permissions, or when the user asks for
+  the checks: `docs/checks.md`.
 - What the last reinstall and ISO showed, and what's left to check:
   `docs/status.md`.
 - What's done, what's next and what's not being done, in order of value:
