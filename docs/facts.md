@@ -22,6 +22,13 @@ to learn. The drivers' and packages' own are in t2-arch-packages'
   keep Limine: their firmware needs testing with systemd-boot first". So `t2-kernel-args`, which
   writes only `/etc/limine-entry-tool.d/t2-mac.conf`, covers every T2 install; if upstream lifts
   that, it needs `omarchy-boot-cmdline` (both loaders' formats) and `omarchy-boot-rebuild`.
+- The ISO's `v1.2.0` (for 4.6.1) bakes systemd-boot into the image: on a Mac
+  `_install_limine_boot_stack` swaps `omarchy-boot` (Limine) back in from the offline mirror,
+  in "Installing Arch + Omarchy", before "Configuring system" runs `fix-t2.sh`. The DMI check is
+  all that decides it here: upstream's other guard is the kernel being `linux-t2`, and the fork
+  installs `linux-omarchy`. Were the swap skipped, `t2-kernel-args` would refuse to write.
+- `v1.2.0` also enrolls a TPM2+PIN disk unlock where it finds a TPM. T2 Macs have none (the
+  kernel says "No TPM chip found"), so the installer skips it and the password stays.
 - 4.6's MacBookPro16,1 GPU order (`install/hardware/apple/fix-mbp16-1-gpu-order.sh`, migration
   `1795986613`) loads `apple_gmux` from the initramfs with `force_igd=1`. `t2gmux-dkms`'s modprobe
   rule keeps `apple_gmux` off only when `t2gmux.ko` is in the same image; before `t2gmux-dkms`

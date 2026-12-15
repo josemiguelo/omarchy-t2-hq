@@ -25,7 +25,12 @@ at idle priority (`nice -n 19 ionice -c3`).
    git clone -q --shared --no-checkout ~/Repos/gh/omacom/omarchy-pkgs ~/.cache/omarchy-iso/omarchy-pkgs-<commit>
    git -C ~/.cache/omarchy-iso/omarchy-pkgs-<commit> checkout -q <commit>
    ```
-   4.6.0 is `8c263bce` (`omarchy` and `omarchy-settings` 4.6.0-1).
+   4.6.1 is `851a6d29` (`omarchy` and `omarchy-settings` 4.6.1-1); 4.6.0 was
+   `8c263bce`.
+3. **The omarchy-iso fork is on that release's ISO tag**: `git -C
+   ~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en describe --tags`
+   starts with it (`v1.2.0` for 4.6.1), and the worktree's `archiso`
+   submodule is checked out (`git submodule update --init`).
 
 ## Building
 
@@ -81,6 +86,11 @@ server. Check inside: `omarchy-boot-backend` says `limine`,
 `t2-wifi-firmware` (no macOS volume), `t2-touchbar-session@1000` (no Touch
 Bar), and "could not load the APFS driver" in the install log. QEMU and
 libvfio-user's build deps are the machine's `omarchy_iso_test_deps`.
+
+**4.6.1 (`v1.2.0`): not built or tested yet** (2026-12-15: both forks
+rebased, their unit tests run). What to look at first: `v1.2.0` bakes
+systemd-boot into the image, so on a Mac the installer swaps Limine in
+(`docs/facts.md`), which only an install proves.
 
 **2026-12-08, the fork on 4.6 (`v1.1.2`):** 165 of 172 checks passed; the
 T2 setup was right (Limine, the arguments, `t2-mac` and its DKMS modules on

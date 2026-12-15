@@ -74,7 +74,7 @@ and the bare repo is two folders up):
   installer populates hardware keyrings in a transient unit):
   `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en`, with
   `upstream` = `omacom/omarchy-iso`, rebased onto upstream's ISO release
-  tag at each Omarchy release (`v1.1.2` for 4.6); its own test harness runs
+  tag at each Omarchy release (`v1.2.0` for 4.6.1); its own test harness runs
   the ISO tests. Also `all_worktrees/quattro`, a copy of upstream's, never
   edited. No `AGENTS.md`.
 - **.dotfiles** (the machine side: `loadouts/t2/`, the T2 setup and
