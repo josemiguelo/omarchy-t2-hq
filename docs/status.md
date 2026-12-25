@@ -4,6 +4,54 @@ Where the project stood at its last reinstall and ISO, kept as it was
 written: dated, so check anything here against the repos before relying on
 it. Moved from t2-arch-packages' `CLAUDE.md` on 2026-12-02.
 
+## Omarchy 4.6.3 and linux-omarchy 7.3.10 (2026-12-25)
+
+The Mac is on Omarchy 4.6.3 stable (`omarchy` 4.6.3-1, `omarchy-settings`
+4.6.3-1) and `linux-omarchy` 1:7.3.10-6, upgraded in a single `omarchy update`
+transaction after moving the four `_kver` DKMS packages to `7.3.10`
+(t2-arch-packages `b4d929a`) and publishing them to `[t2-arch-packages]` first.
+`t2-dkms-guard` 0.3 checked all 13 KaiT2en modules from the incoming packages,
+and `linux-apfs-rw` 0.3.22 built cleanly as well.
+
+**Checked after reboot:** `7.3.10-6-omarchy`; 0 failed system or user units;
+every T2/GPU/Wi-Fi/BT/Thunderbolt module loads from `updates/dkms` (`apple_gmux`
+absent); stale `/etc/limine-entry-tool.d/resume.conf` removed before the
+upgrade so `resume=` is gone from `/proc/cmdline`, `t2-kernel-args --check`
+passes; Radeon `0000:03:00.0` suspended in `D3cold`; both Titan Ridge root
+ports (`0000:00:01.1`, `0000:00:01.2`) bound to `thunderbolt-apple-power` and
+runtime-suspended (`D3hot`); `t2-fancontrol`, `t2-smc-gaugingd`, `t2-boot-gpu`,
+`t2-touchid`, `t2-ave`, `t2-gmux-backlight`, `t2-kbd-backlight`,
+`t2-force-click`, `t2-drop`, `t2-touchbar`, `t2-truetone` and `t2-airshare`
+active; `audio_effect.t2-161-speakers` and `audio_effect.t2-161-mic` active
+defaults (surviving migration `1797249403.sh`'s WirePlumber restart, which also
+set Superwhisper's `keepMicrophoneReady: false`); `charge_control_end_threshold`
+90; `/run/t2-touchid/reader` ready; Wi-Fi (`wlp5s0`) connected; lid-close
+sleep/wake tested and working.
+
+**Found and handled:**
+- `linux-omarchy` 7.3.10-6's `0590-thunderbolt-updates` and `0760-acpi-updates`
+  changed `include/linux/thunderbolt.h` (`__tb_ring_enqueue` gained `bool more`)
+  and `include/linux/acpi.h` (`acpi_get_first_physical_node` replaced by
+  `acpi_bus_get_primary_device`), so `t2-thunderbolt-dkms` 7.3.6 would not
+  compile against 7.3.10-6. `0590` also upstreamed `tb_apple_add_links` into
+  `drivers/thunderbolt/pci.c` (`nhi_pci_add_links` + `icl_nhi_add_links`);
+  rebased KaiT2en's `0001` drops the duplicated `tb.c` code and keeps the
+  `if (tb_apple_host_rpm(nhi)) flags &= ~DL_FLAG_PM_RUNTIME;` guard in
+  `pci.c`'s `add_link()`.
+- `t2-amdgpu-dkms` refreshed carried `0460`/`0461` and added `0489` (Apple
+  secondary DP links), `0490` (disable FEC on 6K tiled displays) and `0492`
+  (skip suspend state guard on `vga_switcheroo`-parked dGPU). `t2-i915-dkms`
+  rebased `0003`/`0004` context onto 7.3.10's `QUIRK_ALLOW_EDP_JOINER`.
+- Fixed two silent bugs in `t2-arch-packages` tooling: `bin/kait2en-sync`'s
+  `*-dkms-*.pkg.tar.zst` glob matched `t2-dkms-guard` (and retired
+  `t2bce-stack-dkms`), causing `test_dkms` to exit 2 before testing 7.3.10; and
+  `bin/omarchy-patch-check` matched only `a/`/`b/` diff prefixes, silently
+  missing `0489` and `0490` (`diff --git i/... w/...`).
+- Forks rebased cleanly in feature worktrees `update-omarchy-4_6` (unit/shell
+  tests passing; ISO not yet rebuilt): `omarchy` onto `v4.6.3` (`470ba00c2`),
+  `omarchy-iso` onto `v1.3.1` (`4c10588e`, `README.md` pinned to `omarchy-pkgs`
+  `469d9e8d2`).
+
 ## Omarchy 4.6.0 and linux-omarchy 7.3.6 (2026-12-08)
 
 The Mac is on Omarchy 4.6.0 stable (`omarchy` 4.6.0-1) and `linux-omarchy` 1:7.3.6-15, in two

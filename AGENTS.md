@@ -25,11 +25,14 @@ you in the `agent` window of a session named after the topic it was given,
 and tells you which in two variables:
 
 - `$T2_HQ_SESSION`: the session's name.
-- `$T2_HQ_MUX`: `tmux` or `rex`. In Rex a window is a tab, and the session's
-  id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session` (Rex's
-  labels aren't unique).
+- `$T2_HQ_MUX`: `tmux`, `rex` or `herdr`. In Rex a window is a tab, and the
+  session's id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session`
+  (Rex's labels aren't unique). In Herdr a session is a space and a window is
+  a tab, controlled through `herdr-app` (`$HC_TERMINAL_ID` is set in every
+  Herdr terminal).
 
-Both are empty in an agent a reboot brought back: `docs/worktrees.md`
+Both are empty in an agent a reboot brought back, or in another agent
+started from the session's shell after `claude` exits: `docs/worktrees.md`
 (step 3) says how to find the session then.
 
 You run in **this session's own worktree of omarchy-t2-hq**,
@@ -74,7 +77,7 @@ and the bare repo is two folders up):
   installer populates hardware keyrings in a transient unit):
   `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en`, with
   `upstream` = `omacom/omarchy-iso`, rebased onto upstream's ISO release
-  tag at each Omarchy release (`v1.2.0` for 4.6.1); its own test harness runs
+  tag at each Omarchy release (`v1.3.1` for 4.6.3); its own test harness runs
   the ISO tests. Also `all_worktrees/quattro`, a copy of upstream's, never
   edited. No `AGENTS.md`.
 - **.dotfiles** (the machine side: `loadouts/t2/`, the T2 setup and
@@ -223,6 +226,10 @@ None (2026-12-08).
 - Feature worktrees in these repos: making one, the user's window on it,
   how each repo is merged and pushed, finishing a feature, abandoning a
   session: `docs/worktrees.md`.
+- Upgrading this T2 Mac and its repos to the next Omarchy release (read-only
+  clash audit, DKMS kernel prep, publish/upgrade, fork rebases): skill
+  `upgrade-to-next-release` (`.agents/skills/upgrade-to-next-release/SKILL.md`,
+  linked into `.claude/skills/`).
 - Building and testing the ISO: `docs/iso.md`.
 - What a session should find, to run after a change to omarchy-t2-hq,
   `start-t2-change` or the session's permissions, or when the user asks for

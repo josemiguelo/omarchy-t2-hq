@@ -35,9 +35,12 @@ worktree and its own commit.
    name isn't taken.
 
    `$T2_HQ_SESSION` and `$T2_HQ_MUX` are empty in an agent a reboot brought
-   back (tmux restores the session, not the variables): then the session is
-   the agent pane's, `tmux display -p -t "$TMUX_PANE" '#S'`, and the mux is
-   tmux when `$TMUX` is set; in Rex, ask. An empty `$T2_HQ_SESSION` makes
+   back (tmux restores the session, not the variables), or in another agent
+   started from the follow-up shell after `claude` exits: then the mux is
+   `tmux` when `$TMUX` is set (session: `tmux display -p -t "$TMUX_PANE" '#S'`),
+   `herdr` when `$HC_TERMINAL_ID` is set (find this space's `id` and `name`
+   from `herdr-app ls` by matching `$HC_TERMINAL_ID` or this worktree's
+   `folder`), or in Rex, ask. An empty `$T2_HQ_SESSION` makes
    `-t "=$T2_HQ_SESSION"` name no session, so the name check sees nothing.
 
    When `$T2_HQ_MUX` is `tmux`:
@@ -59,6 +62,13 @@ worktree and its own commit.
    s=$(cat ~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session)
    rex window ls -s "$s"
    rex window new -s "$s" "<prefix> <feature>" -c <worktree> --focus=false --interactive -- zsh -c 'nvim -c G; exec zsh'
+   ```
+   When it's `herdr` (`$T2_HQ_MUX=herdr` or `$HC_TERMINAL_ID` set), where a
+   session is a space and a window is a tab (Herdr wraps the command in a
+   login shell that stays open when `nvim` exits):
+   ```bash
+   herdr-app ls   # find this space's id and check its tabs
+   herdr-app do tab.new --space <space-id> --name "<prefix> <feature>" --folder <worktree> --argv '["zsh","-c","nvim -c G"]' --focus false
    ```
 4. **Work there**: read and edit its files by their full paths, run its
    commands with `cd <worktree> && …`. Say which worktree and window you
@@ -131,6 +141,10 @@ worktree), in this order:
    In Rex, whose id is read before its file goes:
    ```bash
    b=~/Repos/gh/josemiguelo/omarchy-t2-hq s=$T2_HQ_SESSION && r=$(cat ~/.local/state/omarchy-t2-hq/$s.rex-session) && git -C $b merge-base --is-ancestor $s origin/main && git -C $b worktree remove $b/all_worktrees/$s && git -C $b branch -D $s && rm -f ~/.local/state/omarchy-t2-hq/$s.* && rex kill "$r"
+   ```
+   In Herdr (read `<space-id>` from `herdr-app ls` first):
+   ```bash
+   b=~/Repos/gh/josemiguelo/omarchy-t2-hq s=<session> && git -C $b merge-base --is-ancestor $s origin/main && git -C $b worktree remove $b/all_worktrees/$s && git -C $b branch -D $s && rm -f ~/.local/state/omarchy-t2-hq/$s.* && herdr-app do space.close --id <space-id> --confirmed true
    ```
    If `merge-base` says no, the branch has commits `origin/main` lacks:
    that's step 3 or 4 unfinished, so warn and stop.

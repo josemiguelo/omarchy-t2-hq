@@ -25,11 +25,11 @@ at idle priority (`nice -n 19 ionice -c3`).
    git clone -q --shared --no-checkout ~/Repos/gh/omacom/omarchy-pkgs ~/.cache/omarchy-iso/omarchy-pkgs-<commit>
    git -C ~/.cache/omarchy-iso/omarchy-pkgs-<commit> checkout -q <commit>
    ```
-   4.6.1 is `851a6d29` (`omarchy` and `omarchy-settings` 4.6.1-1); 4.6.0 was
-   `8c263bce`.
+   4.6.3 is `469d9e8d2` (`omarchy` and `omarchy-settings` 4.6.3-1); 4.6.1 was
+   `851a6d29`; 4.6.0 was `8c263bce`.
 3. **The omarchy-iso fork is on that release's ISO tag**: `git -C
    ~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en describe --tags`
-   starts with it (`v1.2.0` for 4.6.1), and the worktree's `archiso`
+   starts with it (`v1.3.1` for 4.6.3), and the worktree's `archiso`
    submodule is checked out (`git submodule update --init`).
 
 ## Building

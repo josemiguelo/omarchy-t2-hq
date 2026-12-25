@@ -9,7 +9,7 @@ files that weren't there, instructions that disagreed with what you found.
 
 1. **The session**
    - `printenv T2_HQ_SESSION` is the session's name, and
-     `printenv T2_HQ_MUX` is `tmux` or `rex`. Both are empty in an agent a
+     `printenv T2_HQ_MUX` is `tmux`, `rex` or `herdr`. Both are empty in an agent a
      reboot brought back: say so, and find the session as
      `docs/worktrees.md` (step 3) says.
    - `pwd` is `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/<session>`.
