@@ -47,10 +47,14 @@ sleep/wake tested and working.
   `t2bce-stack-dkms`), causing `test_dkms` to exit 2 before testing 7.3.10; and
   `bin/omarchy-patch-check` matched only `a/`/`b/` diff prefixes, silently
   missing `0489` and `0490` (`diff --git i/... w/...`).
-- Forks rebased cleanly in feature worktrees `update-omarchy-4_6` (unit/shell
-  tests passing; ISO not yet rebuilt): `omarchy` onto `v4.6.3` (`470ba00c2`),
-  `omarchy-iso` onto `v1.3.1` (`4c10588e`, `README.md` pinned to `omarchy-pkgs`
-  `469d9e8d2`).
+- Forks rebased cleanly onto `v4.6.3` (`omarchy`, `470ba00c2`) and `v1.3.1`
+  (`omarchy-iso`, `4c10588e`, `README.md` pinned to `omarchy-pkgs` `469d9e8d2`).
+  The 4.6.3 T2 stable ISO (`omarchy-2026.12.25-x86_64-local-stable.iso`) built
+  in 21 min after placing `base` first in `builder/build-root-image.sh` (so
+  `aether` 5.1.0-2's `webkit2gtk-4.1` -> `pipewire` -> `systemd` chain doesn't
+  precede `base`/`grep` in `pacstrap`), and passed the fake-T2 VM install and
+  acceptance test in 10 min (165 passed, zero new failures; Limine 12.11.3,
+  `7.3.10-6-omarchy`, all 11 single-GPU DKMS modules installed, no `linux-t2`).
 
 ## Omarchy 4.6.0 and linux-omarchy 7.3.6 (2026-12-08)
 

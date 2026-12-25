@@ -91,6 +91,20 @@ server. Check inside: `omarchy-boot-backend` says `limine`,
 Bar), and "could not load the APFS driver" in the install log. QEMU and
 libvfio-user's build deps are the machine's `omarchy_iso_test_deps`.
 
+**2026-12-25, both forks on 4.6.3 (`v1.3.1`):** built in 21 minutes, tested
+in 10. 165 checks passed and the failures were the exact 2026-12-08 / 2026-12-15
+baseline (6 upstream stock-ISO checks + `no failed system units` from the 2
+VM-only units), none new. In the freshly installed VM: Limine 12.11.3
+(`omarchy-boot-backend` = `limine`), `/etc/limine-entry-tool.d/t2-mac.conf` and
+all T2 arguments in `/proc/cmdline`, `omarchy` 4.6.3-1, `linux-omarchy`
+1:7.3.10-6, `t2-mac` and all 11 single-GPU T2 + APFS DKMS modules installed for
+`7.3.10-6-omarchy`, no `linux-t2`, no `t2-mac-hybrid`. The first build attempt
+failed in `builder/pacstrap-shim/pacstrap` (`pipewire`: `systemctl: command not
+found`; `systemd`: `grep: command not found`) because `aether` 5.1.0-2 landed
+on stable after the official 4.6.3 ISO and pulled `webkit2gtk-4.1` -> `pipewire`
+-> `systemd` ahead of `base` in the alphabetically sorted `image_packages`;
+placing `base` first in `builder/build-root-image.sh` fixed it.
+
 **2026-12-15, both forks on 4.6.1 (`v1.2.0`):** built in 22 minutes, tested
 in 10. 165 checks passed and the failures were 2026-12-08's (below), none
 new. `v1.2.0` bakes systemd-boot into the image, and the installer did swap
