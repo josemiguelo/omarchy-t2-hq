@@ -1,0 +1,34 @@
+{
+  "allow": [
+    "read_file(~/Repos/gh/josemiguelo)",
+    "read_file(~/Repos/gh/omacom)",
+    "read_file(~/Repos/gh/kaiT2en)",
+    "read_file(~/Repos/gh/nutanix)",
+    "read_file(~/.local/state/omarchy-t2-hq)",
+    "read_file(~/.cache/t2-arch-packages)",
+    "write_file(~/Repos/gh/josemiguelo/*/all_worktrees)",
+    "write_file(~/.cache/t2-arch-packages)",
+    "command(cd)",
+    "command(workmux add)",
+    "command(git worktree add)",
+    "command(tmux list-windows)",
+    "command(tmux select-window)",
+    "command(tmux new-window)",
+    "command(tmux-server-cwd)",
+    "command(rex window ls)",
+    "command(rex window new)",
+    "command(loadout chezmoi diff)",
+    "command(loadout config apply)",
+    "command(git push)"
+  ],
+  "deny": [
+    "write_file(~/Repos/gh/josemiguelo/*/all_worktrees/main)",
+    "write_file(~/Repos/gh/josemiguelo/*/all_worktrees/master)",
+    "write_file(~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable)",
+    "write_file(~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en)",
+    "write_file(~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/quattro)",
+    "write_file(~/Repos/gh/omacom)",
+    "write_file(~/Repos/gh/kaiT2en)",
+    "write_file(~/Repos/gh/nutanix)"
+  ]
+}

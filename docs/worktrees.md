@@ -36,7 +36,7 @@ worktree and its own commit.
 
    `$T2_HQ_SESSION` and `$T2_HQ_MUX` are empty in an agent a reboot brought
    back (tmux restores the session, not the variables), or in another agent
-   started from the follow-up shell after `claude` exits: then the mux is
+   started from the follow-up shell after the session's agent exits: then the mux is
    `tmux` when `$TMUX` is set (session: `tmux display -p -t "$TMUX_PANE" '#S'`),
    `herdr` when `$HC_TERMINAL_ID` is set (find this space's `id` and `name`
    from `herdr-app ls` by matching `$HC_TERMINAL_ID` or this worktree's

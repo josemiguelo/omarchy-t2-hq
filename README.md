@@ -9,8 +9,9 @@ read as upstream.
 
 `start-t2-change <name>` (from `.dotfiles`) makes a worktree of this repo for
 the session, `all_worktrees/<name>` on a branch `<name>` from `origin/main`,
-and opens a tmux or Rex session named `<name>` with claude running in it.
-`AGENTS.md` (loaded by Claude Code through `CLAUDE.md`) points at each repo
+and opens a tmux or Rex session named `<name>` with `agy` running in
+it (`-a claude` or `-a codex` for those).
+`AGENTS.md` (which Claude Code loads through `CLAUDE.md`) points at each repo
 by its real path; nothing is linked or cloned in here.
 
 - `AGENTS.md`: the session, the repos, where a request goes, the project's
@@ -23,7 +24,9 @@ by its real path; nothing is linked or cloned in here.
 - `docs/status.md`, `docs/roadmap.md`: where the project stood, and what's
   done, next and not done.
 - `docs/facts.md`: facts about Omarchy, the fork and installs.
-- `.claude/settings.json`: what a session may read and edit without asking.
+- `.claude/settings.json`, `.agents/permissions.json` (`agy`),
+  `.codex/permissions.json` and `.codex/rules/` (Codex): what a session may
+  read and edit without asking.
 
 The user-facing docs, for other T2 owners, are t2-arch-packages' README and
 `docs/`.

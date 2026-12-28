@@ -1,0 +1,19 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"T2_HQ_SESSION=%s T2_HQ_MUX=%s\"}}\\n' \"${T2_HQ_SESSION:-(unset)}\" \"${T2_HQ_MUX:-(unset)}\""
+          }
+        ]
+      }
+    ]
+  }
+}

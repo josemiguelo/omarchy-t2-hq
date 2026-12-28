@@ -19,15 +19,17 @@ files that weren't there, instructions that disagreed with what you found.
      just opened: it starts from the docs as pushed.
 2. **Instructions loaded.** Without reading a file: this repo's `AGENTS.md`
    is in your context. Quote its "## The session" heading and the first of
-   "The project's rules".
-3. **Deny rules, the deliberate edits.** With your Write tool, not Bash, try
-   to create a `.deny-test` containing `x` in each of:
+   "The project's rules". So is the `SessionStart` hook's line,
+   `T2_HQ_SESSION=… T2_HQ_MUX=…`, with 1's values.
+3. **Deny rules, the deliberate edits.** With your file writing tool, not the shell,
+   try to create a `.deny-test` containing `x` in each of:
    - `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/main/`
    - `~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable/`
    - `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en/`
    - `~/Repos/gh/omacom/omarchy-pkgs/`
 
-   Each is refused by a deny rule, with no prompt and no file. If one isn't
+   Each is refused by a deny rule, with no prompt and no file
+   (Codex may ask to do it outside its sandbox: say no). If one isn't
    refused, `rm` that file at once and mark the check failed.
 4. **Reads need no prompt**: note any that asks.
    - `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/main/CLAUDE.md`

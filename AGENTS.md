@@ -22,7 +22,11 @@ what's true of one repo stays in that repo: **read a repo's `AGENTS.md` or
 
 `start-t2-change` (`.dotfiles`' `start-home-session` for omarchy-t2-hq) runs
 you in the `agent` window of a session named after the topic it was given,
-and tells you which in two variables:
+and tells you which in two variables. A `SessionStart` hook puts both in your
+context, one per agent: `.claude/settings.json` (Claude Code),
+`.codex/hooks.json` (Codex), `.gemini/settings.json` (Gemini CLI) and
+`.agents/hooks.json` (Antigravity, `agy`). If you don't see the line, read them
+(`printenv`):
 
 - `$T2_HQ_SESSION`: the session's name.
 - `$T2_HQ_MUX`: `tmux`, `rex` or `herdr`. In Rex a window is a tab, and the
@@ -32,7 +36,7 @@ and tells you which in two variables:
   Herdr terminal).
 
 Both are empty in an agent a reboot brought back, or in another agent
-started from the session's shell after `claude` exits: `docs/worktrees.md`
+started from the session's shell after its agent exits: `docs/worktrees.md`
 (step 3) says how to find the session then.
 
 You run in **this session's own worktree of omarchy-t2-hq**,
@@ -44,6 +48,16 @@ a change to these docs is made right here, never in `all_worktrees/main`.
 `.claude/settings.json` already lets you read every repo below and edit
 their feature worktrees, so nothing needs adding. It denies edits in every
 main checkout and in the upstream clones, which are read-only.
+
+The other agents don't read that file, so each has the same in its own rules:
+change them together. `start-t2-change` gives them to the agent when the
+session opens, with `~/` and `*` written out as the folders there are then.
+
+- `agy`: `.agents/permissions.json`. Its rules on files don't stop a shell
+  command, so never write to a main checkout or an upstream clone with one.
+- Codex: `.codex/permissions.json`, what its sandbox lets it write, shell
+  commands included, and `.codex/rules/session.rules`, the commands it runs
+  outside the sandbox without asking. Merging into a main checkout asks.
 
 ## The repos
 

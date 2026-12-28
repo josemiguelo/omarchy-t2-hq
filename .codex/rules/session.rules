@@ -1,0 +1,13 @@
+# Commands Codex runs outside its sandbox without asking: the ones
+# .claude/settings.json allows.
+prefix_rule(pattern = ["workmux", "add"], decision = "allow")
+prefix_rule(pattern = ["git", "worktree", "add"], decision = "allow")
+prefix_rule(pattern = ["tmux", "list-windows"], decision = "allow")
+prefix_rule(pattern = ["tmux", "select-window"], decision = "allow")
+prefix_rule(pattern = ["tmux", "new-window"], decision = "allow")
+prefix_rule(pattern = ["tmux-server-cwd"], decision = "allow")
+prefix_rule(pattern = ["rex", "window", "ls"], decision = "allow")
+prefix_rule(pattern = ["rex", "window", "new"], decision = "allow")
+prefix_rule(pattern = ["loadout", "chezmoi", "diff"], decision = "allow")
+prefix_rule(pattern = ["loadout", "config", "apply"], decision = "allow")
+prefix_rule(pattern = ["git", "push"], decision = "allow")

@@ -1,0 +1,10 @@
+{
+  "omarchy-t2-hq-session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "printf '{\"injectSteps\":[{\"systemMessage\":{\"systemMessage\":\"T2_HQ_SESSION=%s T2_HQ_MUX=%s\"}}]}\\n' \"${T2_HQ_SESSION:-(unset)}\" \"${T2_HQ_MUX:-(unset)}\""
+      }
+    ]
+  }
+}

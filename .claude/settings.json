@@ -1,4 +1,16 @@
 {
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"T2_HQ_SESSION=${T2_HQ_SESSION:-(unset)} T2_HQ_MUX=${T2_HQ_MUX:-(unset)}\""
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Read(~/Repos/gh/josemiguelo/**)",

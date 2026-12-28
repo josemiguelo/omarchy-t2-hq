@@ -1,0 +1,11 @@
+{
+  "filesystem": {
+    "~/Repos/gh/josemiguelo": "write",
+    "~/.cache/t2-arch-packages": "write",
+    "~/Repos/gh/josemiguelo/*/all_worktrees/main": "read",
+    "~/Repos/gh/josemiguelo/*/all_worktrees/master": "read",
+    "~/Repos/gh/josemiguelo/omarchy/all_worktrees/t2-kait2en-stable": "read",
+    "~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/t2-kait2en": "read",
+    "~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/quattro": "read"
+  }
+}
