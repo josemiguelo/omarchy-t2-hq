@@ -103,8 +103,7 @@ worktree and its own commit.
   branch rebased onto `origin/main` if `main` moved since, then `main`'s
   worktree brought to it
   (`git -C ~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/main pull --ff-only`
-  and `merge --ff-only $T2_HQ_SESSION`), then push `main` and the session's
-  branch.
+  and `merge --ff-only $T2_HQ_SESSION`), then push `main`, and only it.
 
 Upstream clones are never merged into or pushed: they're read-only.
 
@@ -125,8 +124,11 @@ worktree), in this order:
    `AGENTS.md` or `CLAUDE.md`. Anything still uncommitted: warn and stop.
 3. **Merge** each, as "How each repo is merged and pushed" says. Not
    merged: warn and stop.
-4. **Push** each, within what that section allows. Anything unpushed that
-   should be: warn and stop.
+4. **Push** each, within what that section allows: the default branch, never
+   the feature's (or the session's) unless the user asks. One that was
+   pushed is deleted from GitHub now that the default branch has it
+   (`git push origin --delete <feature>`), or it stays there for good.
+   Anything unpushed that should be: warn and stop.
 5. **Clean up**, only once every touched worktree passed steps 1 to 4:
    remove each feature worktree and its window (`git worktree remove`, then
    `git branch -d`; `.dotfiles`' merge already did). Not this session's
