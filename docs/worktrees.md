@@ -30,10 +30,12 @@ worktree and its own commit.
    running `nvim -c G` (fugitive's git status) so they can follow the
    changes; quitting nvim leaves the shell. Its name is the repo's prefix
    above, a space, then the feature's name. A scratch folder you work in
-   gets one too (the release work dir `~/.cache/t2-arch-packages`). Every
-   feature worktree gets one, a one-line fix's too, as soon as it's made
-   (2026-12-08: two `.dotfiles` fixes went in without one). First check the
-   name isn't taken.
+   gets one too (the release work dir `~/.cache/t2-arch-packages`).
+   Non-negotiable for every worktree you edit (including this session's
+   `omarchy-t2-hq` worktree, even a one-line fix; 2026-12-08: two
+   `.dotfiles` fixes went in without one): if the window/tab isn't
+   open—even if it was closed earlier—open or reopen it whenever you make a
+   change. First check the name isn't taken.
 
    `$T2_HQ_SESSION` and `$T2_HQ_MUX` are empty in an agent a reboot brought
    back (tmux restores the session, not the variables), or in another agent
@@ -128,7 +130,10 @@ worktree), in this order:
 5. **Clean up**, only once every touched worktree passed steps 1 to 4:
    remove each feature worktree and its window (`git worktree remove`, then
    `git branch -d`; `.dotfiles`' merge already did). Not this session's
-   omarchy-t2-hq worktree: you run in it, so it goes in step 6.
+   omarchy-t2-hq worktree: you run in it, so it goes in step 6. In Herdr a
+   feature's window is a tab of the session's space: it ends with the space,
+   in step 6 (to close one earlier, get its id from `herdr-app ls` and run
+   `herdr-app do tab.close --id <tab-id>`).
 6. **End the session**, last, with the literal session name `<session>`:
    ```bash
    start-t2-change --finish <session>

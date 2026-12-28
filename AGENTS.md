@@ -16,7 +16,10 @@ what the repos share: where each repo is, which one a request belongs to,
 the project's rules, how a change crosses them, and the project's status and
 roadmap. The general rules and the project's rules below hold everywhere;
 what's true of one repo stays in that repo: **read a repo's `AGENTS.md` or
-`CLAUDE.md` before your first edit there**.
+`CLAUDE.md` before your first edit there**. Every worktree you
+edit—including this session's `omarchy-t2-hq` worktree—must have its user
+window/tab open (`docs/worktrees.md`, step 3); this is non-negotiable, and
+if it was closed, reopen it whenever you make a change.
 
 ## The session
 
@@ -33,7 +36,11 @@ context, one per agent: `.claude/settings.json` (Claude Code),
   session's id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session`
   (Rex's labels aren't unique). In Herdr a session is a space and a window is
   a tab, controlled through `herdr-app` (`$HC_TERMINAL_ID` is set in every
-  Herdr terminal).
+  Herdr terminal): before driving `hc` or `herdr-app`, read `hc --skill` or
+  `herdr-app --skill`; `herdr-app commands` lists exact command names and
+  arguments and `herdr-app ls` prints space, tab and pane IDs — fetch what
+  you need together (`herdr-app` isn't on a sandboxed shell's `PATH`, so each
+  extra call costs a retry).
 
 Both are empty in an agent a reboot brought back, or in another agent
 started from the session's shell after its agent exits: `docs/worktrees.md`
