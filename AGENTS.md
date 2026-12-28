@@ -53,11 +53,12 @@ The other agents don't read that file, so each has the same in its own rules:
 change them together. `start-t2-change` gives them to the agent when the
 session opens, with `~/` and `*` written out as the folders there are then.
 
-- `agy`: `.agents/permissions.json`. Its rules on files don't stop a shell
-  command, so never write to a main checkout or an upstream clone with one.
+- `agy`: `.agents/permissions.json`, both what its sandbox lets it read and
+  write (keeping main checkouts and upstream clones read-only) and the
+  commands it runs outside the sandbox without asking.
 - Codex: `.codex/permissions.json`, what its sandbox lets it write, shell
   commands included, and `.codex/rules/session.rules`, the commands it runs
-  outside the sandbox without asking. Merging into a main checkout asks.
+  outside the sandbox without asking.
 
 ## The repos
 

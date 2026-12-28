@@ -1,6 +1,10 @@
 {
   "filesystem": {
-    "~/Repos/gh/josemiguelo": "write",
+    "~/Repos/gh/josemiguelo/*/all_worktrees": "write",
+    "~/Repos/gh/josemiguelo/*/worktrees": "write",
+    "~/Repos/gh/josemiguelo/*/objects": "write",
+    "~/Repos/gh/josemiguelo/*/refs": "write",
+    "~/Repos/gh/josemiguelo/*/logs": "write",
     "~/.cache/t2-arch-packages": "write",
     "~/Repos/gh/josemiguelo/*/all_worktrees/main": "read",
     "~/Repos/gh/josemiguelo/*/all_worktrees/master": "read",

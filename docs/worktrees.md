@@ -14,14 +14,15 @@ worktree and its own commit.
    there.
 2. **Make the feature worktree** (a new branch `<feature>` from the default
    branch, checked out in its own folder). None of the T2 repos has a
-   workmux config, so it's plain git, from the bare repo (a path given with
-   `-C` is relative to it):
+   workmux config, so it's plain git, from the bare repo (`cd <repo> && git
+   …` rather than `git -C …` so commands match each agent's `git <subcommand>`
+   allow rules):
 
    | Repo | Command | Lands at | Window prefix |
    |---|---|---|---|
-   | `t2-arch-packages` | `git -C ~/Repos/gh/josemiguelo/t2-arch-packages worktree add -b <feature> all_worktrees/<feature> main` | `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/<feature>` | `t2pkgs` |
-   | the omarchy fork | `git -C ~/Repos/gh/josemiguelo/omarchy worktree add -b <feature> all_worktrees/<feature> t2-kait2en-stable` | `~/Repos/gh/josemiguelo/omarchy/all_worktrees/<feature>` | `omarchy` |
-   | the omarchy-iso fork | `git -C ~/Repos/gh/josemiguelo/omarchy-iso worktree add -b <feature> all_worktrees/<feature> t2-kait2en` | `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/<feature>` | `iso` |
+   | `t2-arch-packages` | `cd ~/Repos/gh/josemiguelo/t2-arch-packages && git worktree add -b <feature> all_worktrees/<feature> main` | `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/<feature>` | `t2pkgs` |
+   | the omarchy fork | `cd ~/Repos/gh/josemiguelo/omarchy && git worktree add -b <feature> all_worktrees/<feature> t2-kait2en-stable` | `~/Repos/gh/josemiguelo/omarchy/all_worktrees/<feature>` | `omarchy` |
+   | the omarchy-iso fork | `cd ~/Repos/gh/josemiguelo/omarchy-iso && git worktree add -b <feature> all_worktrees/<feature> t2-kait2en` | `~/Repos/gh/josemiguelo/omarchy-iso/all_worktrees/<feature>` | `iso` |
    | `.dotfiles` | `cd ~/Repos/gh/josemiguelo/dotfiles/all_worktrees/master && workmux add <feature> --headless` (without workmux's windows or agent: you are the agent) | `~/Repos/gh/josemiguelo/dotfiles/all_worktrees/<feature>` | `loadouts` |
    | `omarchy-t2-hq` | none: this session's own worktree is its part of the feature, on the session's branch | `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION` | `t2hq` |
 
@@ -43,19 +44,11 @@ worktree and its own commit.
    `folder`), or in Rex, ask. An empty `$T2_HQ_SESSION` makes
    `-t "=$T2_HQ_SESSION"` name no session, so the name check sees nothing.
 
-   When `$T2_HQ_MUX` is `tmux`:
+   When `$T2_HQ_MUX` is `tmux` (passing the command directly to `new-window`
+   starts nvim in the worktree without a `send-keys` race):
    ```bash
-   s=${T2_HQ_SESSION:-$(tmux display -p -t "$TMUX_PANE" '#S')}
-   tmux list-windows -t "=$s" -F '#W'
-   w=$(tmux new-window -d -P -F '#{window_id}' -t "=$s:" -n "<prefix> <feature>" -c <worktree>)
-   tmux send-keys -t "$w" 'nvim -c G' Enter
-   ```
-   Then check where nvim runs: it must be the worktree. On 2026-12-08 a
-   window started in a worktree ran nvim in the repo's main checkout (keys
-   sent while its shell was still starting), so its git status showed the
-   wrong branch for the rest of the session.
-   ```bash
-   p=$(tmux display -p -t "$w" '#{pane_pid}'); readlink "/proc/$(pgrep -P "$p" nvim)/cwd"
+   tmux list-windows -t =<session> -F '#W'
+   tmux new-window -d -t =<session>: -n "<prefix> <feature>" -c <worktree> 'nvim -c G; exec zsh'
    ```
    When it's `rex`, where a window is a tab:
    ```bash
@@ -99,11 +92,14 @@ worktree and its own commit.
   symlinks only loadout commands refresh, so after a merge that deletes a
   file it stops on the dead link. Its own `AGENTS.md` has the rest.
 - **omarchy-t2-hq**, when this session committed to its worktree:
-  `git -C ~/Repos/gh/josemiguelo/omarchy-t2-hq fetch origin`, the session's
-  branch rebased onto `origin/main` if `main` moved since, then `main`'s
-  worktree brought to it
-  (`git -C ~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/main pull --ff-only`
-  and `merge --ff-only $T2_HQ_SESSION`), then push `main`, and only it.
+  `cd ~/Repos/gh/josemiguelo/omarchy-t2-hq && git fetch origin`, the
+  session's branch rebased onto `origin/main` if `main` moved since, then
+  `main`'s worktree brought to it
+  (`cd ~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/main && git pull
+  --ff-only && git merge --ff-only <session>`), then push `main`, and only
+  it. Use `cd <repo> && git <subcommand>` rather than `git -C <repo>
+  <subcommand>` so commands match each agent's `git <subcommand>` allow
+  rules.
 
 Upstream clones are never merged into or pushed: they're read-only.
 
@@ -133,23 +129,16 @@ worktree), in this order:
    remove each feature worktree and its window (`git worktree remove`, then
    `git branch -d`; `.dotfiles`' merge already did). Not this session's
    omarchy-t2-hq worktree: you run in it, so it goes in step 6.
-6. **End the session**, last, in one command: it removes this session's
-   omarchy-t2-hq worktree, its branch (only when `origin/main` has every
-   commit of it) and its state files, then ends the session and this agent,
-   so nothing after it runs. In tmux:
+6. **End the session**, last, with the literal session name `<session>`:
    ```bash
-   b=~/Repos/gh/josemiguelo/omarchy-t2-hq s=$T2_HQ_SESSION && git -C $b merge-base --is-ancestor $s origin/main && git -C $b worktree remove $b/all_worktrees/$s && git -C $b branch -D $s && rm -f ~/.local/state/omarchy-t2-hq/$s.* && tmux kill-session -t "=$s"
+   start-t2-change --finish <session>
    ```
-   In Rex, whose id is read before its file goes:
-   ```bash
-   b=~/Repos/gh/josemiguelo/omarchy-t2-hq s=$T2_HQ_SESSION && r=$(cat ~/.local/state/omarchy-t2-hq/$s.rex-session) && git -C $b merge-base --is-ancestor $s origin/main && git -C $b worktree remove $b/all_worktrees/$s && git -C $b branch -D $s && rm -f ~/.local/state/omarchy-t2-hq/$s.* && rex kill "$r"
-   ```
-   In Herdr (read `<space-id>` from `herdr-app ls` first):
-   ```bash
-   b=~/Repos/gh/josemiguelo/omarchy-t2-hq s=<session> && git -C $b merge-base --is-ancestor $s origin/main && git -C $b worktree remove $b/all_worktrees/$s && git -C $b branch -D $s && rm -f ~/.local/state/omarchy-t2-hq/$s.* && herdr-app do space.close --id <space-id> --confirmed true
-   ```
-   If `merge-base` says no, the branch has commits `origin/main` lacks:
-   that's step 3 or 4 unfinished, so warn and stop.
+   It refuses uncommitted changes or commits `origin/main` lacks (never
+   takes `--force`), leaves the worktree first, removes this session's
+   omarchy-t2-hq worktree, its branch and its state files, then closes only
+   this session's tmux session, Rex session or Herdr space (ending this
+   agent, so nothing after it runs). If it refuses, that's step 2, 3 or 4
+   unfinished: warn and stop.
 
 If any worktree fails a step, warn the user with the full list of what's
 blocking (uncommitted, unpushed, unmerged) and remove nothing: they may
@@ -173,14 +162,15 @@ uncommitted changes.
 
 1. **Its feature worktrees in the other repos**: list anything uncommitted
    or unpushed in each and ask before dropping it. Then
-   `git -C <bare repo> worktree remove <worktree>` and `git branch -D` in
-   the T2 repos, `workmux remove <feature>` in `.dotfiles`. `--drop` never
+   `cd <bare repo> && git worktree remove <worktree> && git branch -D <feature>`
+   in the T2 repos, `workmux remove <feature>` in `.dotfiles`. `--drop` never
    touches them.
-2. **Its omarchy-t2-hq worktree and branch**, last, with finishing's step 6
-   command, which also ends the session. Its `merge-base` check stops it
-   when the branch has commits `origin/main` lacks: list them
-   (`git -C ~/Repos/gh/josemiguelo/omarchy-t2-hq log --oneline origin/main..$T2_HQ_SESSION`),
-   and only when the user says to drop them, run the same command without
-   the `git -C $b merge-base --is-ancestor $s origin/main &&` part. A
-   worktree with uncommitted changes needs `worktree remove --force`, also
-   only when the user says so.
+2. **Its omarchy-t2-hq worktree and branch**, last:
+   - If the worktree is clean and `origin/main` has every commit of the
+     branch, run `start-t2-change --finish <session>`.
+   - If it has commits `origin/main` lacks or uncommitted changes, list them
+     (`cd ~/Repos/gh/josemiguelo/omarchy-t2-hq && git log --oneline
+     origin/main..<session>` and `git status --short`), and only when the
+     user says to drop them, tell them to close the session and run
+     `start-t2-change --drop --force <session>` (or confirm removing the
+     worktree, branch, state files and session manually).
