@@ -111,30 +111,38 @@ When the user asks to finish a feature, do this for every feature worktree
 it has (one per repo it touched, and this session's omarchy-t2-hq
 worktree), in this order:
 
-1. **The tmux server's folder**: run `tmux-server-cwd`. A server keeps the
+1. **Sandbox failures (Codex and `agy`)**: before committing, merging, or
+   closing the session, review this session and tell the user which commands
+   failed because of the agent's sandbox (including first-attempt failures
+   that only succeeded after `BypassSandbox: true` or outside the sandbox),
+   with the error or missing path/rule for each; if none failed, say so
+   briefly. If any failed, wait for the user's go-ahead before continuing so
+   they can update permissions or sandbox mounts while the session is still
+   open.
+2. **The tmux server's folder**: run `tmux-server-cwd`. A server keeps the
    folder it started from for life, and once that folder is gone tmux
    ignores `-c` and opens every new pane there. If it prints a path inside a
    feature worktree of the feature or this session's omarchy-t2-hq
    worktree, or one ending in ` (deleted)`, warn the user and stop: merging
    removes the worktree. Only restarting the server fixes it, and that ends
    every session, so it's theirs to do. Compare real paths (`realpath`).
-2. **Commit** everything in the worktree, in the repo's style and by its
+3. **Commit** everything in the worktree, in the repo's style and by its
    `AGENTS.md` or `CLAUDE.md`. Anything still uncommitted: warn and stop.
-3. **Merge** each, as "How each repo is merged and pushed" says. Not
+4. **Merge** each, as "How each repo is merged and pushed" says. Not
    merged: warn and stop.
-4. **Push** each, within what that section allows: the default branch, never
+5. **Push** each, within what that section allows: the default branch, never
    the feature's (or the session's) unless the user asks. One that was
    pushed is deleted from GitHub now that the default branch has it
    (`git push origin --delete <feature>`), or it stays there for good.
    Anything unpushed that should be: warn and stop.
-5. **Clean up**, only once every touched worktree passed steps 1 to 4:
+6. **Clean up**, only once every touched worktree passed steps 2 to 5:
    remove each feature worktree and its window (`git worktree remove`, then
    `git branch -d`; `.dotfiles`' merge already did). Not this session's
-   omarchy-t2-hq worktree: you run in it, so it goes in step 6. In Herdr a
+   omarchy-t2-hq worktree: you run in it, so it goes in step 7. In Herdr a
    feature's window is a tab of the session's space: it ends with the space,
-   in step 6 (to close one earlier, get its id from `herdr-app ls` and run
+   in step 7 (to close one earlier, get its id from `herdr-app ls` and run
    `herdr-app do tab.close --id <tab-id>`).
-6. **End the session**, last, with the literal session name `<session>`:
+7. **End the session**, last, with the literal session name `<session>`:
    ```bash
    start-t2-change --finish <session>
    ```
@@ -142,7 +150,7 @@ worktree), in this order:
    takes `--force`), leaves the worktree first, removes this session's
    omarchy-t2-hq worktree, its branch and its state files, then closes only
    this session's tmux session, Rex session or Herdr space (ending this
-   agent, so nothing after it runs). If it refuses, that's step 2, 3 or 4
+   agent, so nothing after it runs). If it refuses, that's step 3, 4 or 5
    unfinished: warn and stop.
 
 If any worktree fails a step, warn the user with the full list of what's
