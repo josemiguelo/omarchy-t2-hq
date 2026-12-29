@@ -5,6 +5,9 @@
     "read_file(~/Repos/gh/kaiT2en)",
     "read_file(~/Repos/gh/nutanix)",
     "read_file(~/.local/state/omarchy-t2-hq)",
+    "write_file(~/.local/share/loadout)",
+    "read_file(~/.local/share/herdr-app)",
+    "read_file(/home/linuxbrew/.linuxbrew)",
     "write_file(~/Repos/gh/josemiguelo/*/all_worktrees)",
     "write_file(~/Repos/gh/josemiguelo/*/worktrees)",
     "write_file(~/Repos/gh/josemiguelo/*/objects)",
@@ -34,11 +37,21 @@
     "command(rex window ls)",
     "command(rex window new)",
     "command(herdr-app ls)",
-    "command(herdr-app do tab.new)",
+    "command(herdr-app status)",
+    "command(herdr-app check)",
+    "command(herdr-app shot)",
+    "command(herdr-app do)",
+    "command(herdr-app commands)",
+    "command(herdr-app --skill)",
+    "command(hc)",
     "command(herdr-open tab)",
+    "command(loadout --repo)",
     "command(loadout chezmoi diff)",
     "command(loadout config apply)",
     "command(loadout repo compile)",
+    "command(loadout script)",
+    "command(loadout bun)",
+    "command(loadout machine)",
     "command(start-t2-change --finish)"
   ],
   "ask": [
@@ -51,7 +64,9 @@
     "command(git worktree remove --force)",
     "command(git worktree remove -f)",
     "command(workmux remove --force)",
-    "command(workmux remove -f)"
+    "command(workmux remove -f)",
+    "command(hc server stop)",
+    "command(hc server restart)"
   ],
   "deny": [
     "write_file(~/Repos/gh/josemiguelo/*/all_worktrees/main)",

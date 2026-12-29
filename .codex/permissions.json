@@ -5,6 +5,7 @@
     "~/Repos/gh/josemiguelo/*/objects": "write",
     "~/Repos/gh/josemiguelo/*/refs": "write",
     "~/Repos/gh/josemiguelo/*/logs": "write",
+    "~/.local/share/loadout": "write",
     "~/.cache/t2-arch-packages": "write",
     "~/Repos/gh/josemiguelo/*/all_worktrees/main": "read",
     "~/Repos/gh/josemiguelo/*/all_worktrees/master": "read",

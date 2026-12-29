@@ -36,8 +36,11 @@ context, one per agent: `.claude/settings.json` (Claude Code),
   session's id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session`
   (Rex's labels aren't unique). In Herdr a session is a space and a window is
   a tab, controlled through `herdr-app` (`$HC_TERMINAL_ID` is set in every
-  Herdr terminal): before driving `hc` or `herdr-app`, read `hc --skill` or
-  `herdr-app --skill`; `herdr-app commands` lists exact command names and
+  Herdr terminal): global `SessionStart` hooks (`.dotfiles`'
+  `herdr-agent-hooks` calling `herdr-agent-context`) load the `herdr-core`
+  skill, `hc --skill` and `herdr-app --skill` into your context at startup when
+  running in Herdr; read `hc --skill` or `herdr-app --skill` only if they
+  aren't already in context. `herdr-app commands` lists exact command names and
   arguments and `herdr-app ls` prints space, tab and pane IDs — fetch what
   you need together (`herdr-app` isn't on a sandboxed shell's `PATH`, so each
   extra call costs a retry).
@@ -62,7 +65,15 @@ session opens, with `~/` and `*` written out as the folders there are then.
 
 - `agy`: `.agents/permissions.json`, both what its sandbox lets it read and
   write (keeping main checkouts and upstream clones read-only) and the
-  commands it runs outside the sandbox without asking.
+  commands it runs outside the sandbox without asking. When `agy`'s terminal
+  sandbox is enabled, pass `BypassSandbox: true` on the first attempt for these
+  allowlisted host-socket, network and cross-repo commands rather than failing
+  sandboxed first: `hc`, `herdr-app` (except `--skill` and `commands`),
+  `herdr-open`, `tmux-server-cwd`, `workmux`, `git` writes/remotes in sibling
+  repos (`add`, `commit`, `stash`, `merge`, `rebase`, `worktree`, `branch -d`,
+  `fetch`, `pull`, `push`), `loadout` (`--repo`, `repo compile`,
+  `chezmoi diff`, `config apply`, `script`, `bun`, `machine`), and
+  `start-t2-change --finish`.
 - Codex: `.codex/permissions.json`, what its sandbox lets it write, shell
   commands included, and `.codex/rules/session.rules`, the commands it runs
   outside the sandbox without asking.

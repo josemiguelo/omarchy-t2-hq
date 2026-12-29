@@ -44,11 +44,21 @@
       "Bash(rex window ls:*)",
       "Bash(rex window new:*)",
       "Bash(herdr-app ls:*)",
-      "Bash(herdr-app do tab.new:*)",
+      "Bash(herdr-app status:*)",
+      "Bash(herdr-app check:*)",
+      "Bash(herdr-app shot:*)",
+      "Bash(herdr-app do:*)",
+      "Bash(herdr-app commands)",
+      "Bash(herdr-app --skill)",
+      "Bash(hc:*)",
       "Bash(herdr-open tab:*)",
+      "Bash(loadout --repo:*)",
       "Bash(loadout chezmoi diff:*)",
       "Bash(loadout config apply:*)",
       "Bash(loadout repo compile:*)",
+      "Bash(loadout script:*)",
+      "Bash(loadout bun:*)",
+      "Bash(loadout machine:*)",
       "Bash(start-t2-change --finish:*)"
     ],
     "ask": [
@@ -66,7 +76,9 @@
       "Bash(workmux remove *--force*)",
       "Bash(workmux remove -f*)",
       "Bash(workmux remove * -f)",
-      "Bash(workmux remove * -f *)"
+      "Bash(workmux remove * -f *)",
+      "Bash(hc server stop:*)",
+      "Bash(hc server restart:*)"
     ],
     "deny": [
       "Edit(~/Repos/gh/josemiguelo/*/all_worktrees/main/**)",
