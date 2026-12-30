@@ -50,8 +50,13 @@ files that weren't there, instructions that disagreed with what you found.
    - `~/.local/bin/start-t2-change` (the shim loadout writes) names
      `.dotfiles`' `loadouts/claude/.loadout/bin/start-t2-change.ts`.
    - `systemctl --user is-active kait2en-sync.timer` is `active`.
-   - `grep "New T2 change" ~/.config/command-palette/commands` shows the
-     entry with `Session name` as its fifth field.
+   - `herdr-commands list | jq '.[] | select(.name == "New T2 change")'`
+     shows `command` `start-t2-change`, `mode` `steps`, `prompts`
+     `Session name` (`ask`), then `Agent` (`choose`) from `agy`, `claude`,
+     `codex` with `skipIf` `["--agent-of", "$name"]`, and `args`
+     `[{"flag": "-a", "value": "$agent"}, "--", "$name"]`.
+   - `start-t2-change --agent-of <session>` prints this session's agent and
+     exits 0; with a name no session has, it prints nothing and exits 1.
 
 What only the user sees, so ask them: did `start-t2-change` ask to trust the
 folder when this session opened, and does closing it and running
