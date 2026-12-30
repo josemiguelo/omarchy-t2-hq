@@ -24,30 +24,27 @@ if it was closed, reopen it whenever you make a change.
 ## The session
 
 `start-t2-change` (`.dotfiles`' `start-home-session` for omarchy-t2-hq) runs
-you in the `agent` window of a session named after the topic it was given,
-and tells you which in two variables. A `SessionStart` hook puts both in your
-context, one per agent: `.claude/settings.json` (Claude Code),
-`.codex/hooks.json` (Codex), `.gemini/settings.json` (Gemini CLI) and
-`.agents/hooks.json` (Antigravity, `agy`). If you don't see the line, read them
-(`printenv`):
+you in the `agent` tab of a Herdr space named after the topic it was given:
+the space is the session, and its windows are tabs. It tells you the name in
+`$T2_HQ_SESSION`. A `SessionStart` hook puts it in your context, one per
+agent: `.claude/settings.json` (Claude Code), `.codex/hooks.json` (Codex),
+`.gemini/settings.json` (Gemini CLI) and `.agents/hooks.json` (Antigravity,
+`agy`). If you don't see the line, read it (`printenv T2_HQ_SESSION`). It's
+empty in an agent a reboot brought back, or in another agent started from the
+session's shell after its agent exits: `docs/worktrees.md` (step 3) says how
+to find the session then.
 
-- `$T2_HQ_SESSION`: the session's name.
-- `$T2_HQ_MUX`: `tmux`, `rex` or `herdr`. In Rex a window is a tab, and the
-  session's id is in `~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session`
-  (Rex's labels aren't unique). In Herdr a session is a space and a window is
-  a tab, controlled through `herdr-app` (`$HC_TERMINAL_ID` is set in every
-  Herdr terminal): global `SessionStart` hooks (`.dotfiles`'
-  `herdr-agent-hooks` calling `herdr-agent-context`) load the `herdr-core`
-  skill, `hc --skill` and `herdr-app --skill` into your context at startup when
-  running in Herdr; read `hc --skill` or `herdr-app --skill` only if they
-  aren't already in context. `herdr-app commands` lists exact command names and
-  arguments and `herdr-app ls` prints space, tab and pane IDs — fetch what
-  you need together (`herdr-app` isn't on a sandboxed shell's `PATH`, so each
-  extra call costs a retry).
+`herdr-app` controls spaces and tabs, and `hc` the terminals in them
+(`$HC_TERMINAL_ID` is yours). Global `SessionStart` hooks (`.dotfiles`'
+`herdr-agent-hooks` calling `herdr-agent-context`) load the `herdr-core`
+skill, `hc --skill` and `herdr-app --skill` into your context at startup;
+read `hc --skill` or `herdr-app --skill` only if they aren't already in
+context. `herdr-app commands` lists exact command names and arguments and
+`herdr-app ls` prints space, tab and pane IDs — fetch what you need together
+(`herdr-app` isn't on a sandboxed shell's `PATH`, so each extra call costs a
+retry).
 
-Both are empty in an agent a reboot brought back, or in another agent
-started from the session's shell after its agent exits: `docs/worktrees.md`
-(step 3) says how to find the session then.
+Sub-agents, background tasks and long commands always run with `hc`.
 
 You run in **this session's own worktree of omarchy-t2-hq**,
 `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION`, on a branch of the session's name,
@@ -69,7 +66,7 @@ session opens, with `~/` and `*` written out as the folders there are then.
   sandbox is enabled, pass `BypassSandbox: true` on the first attempt for these
   allowlisted host-socket, network and cross-repo commands rather than failing
   sandboxed first: `hc`, `herdr-app` (except `--skill` and `commands`),
-  `herdr-open`, `tmux-server-cwd`, `workmux`, `git` writes/remotes in sibling
+  `herdr-open`, `workmux`, `git` writes/remotes in sibling
   repos (`add`, `commit`, `stash`, `merge`, `rebase`, `worktree`, `branch -d`,
   `fetch`, `pull`, `push`), `loadout` (`--repo`, `repo compile`,
   `chezmoi diff`, `config apply`, `script`, `bun`, `machine`), and
@@ -217,7 +214,7 @@ add only what's true of that repo.
   `gh release upload`/`delete-asset`, the release's `repo-add` or
   `docker stop`: prepare and check it, hand over one copy-pasteable command
   (a script file if it would wrap), and verify after they report. Never
-  `tmux send-keys` it into their panes.
+  type it into their terminals (`hc send`, `hc keys`).
 - **Findings first.** After an investigation, report and recommend, then
   wait: no notes, commits or pushes in the same step (2026-11-15).
 - **Clone with `gclone`** (`~/.config/zsh/plugins/repos/repos.plugin.zsh`)

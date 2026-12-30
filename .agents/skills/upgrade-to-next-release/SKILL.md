@@ -25,9 +25,9 @@ repos (`t2-arch-packages`, `omarchy` fork, `omarchy-iso` fork, `.dotfiles`,
   break the work into numbered steps. Before starting each step, explain what it
   will do and wait for the user's go-ahead.
 - **Worktrees and viewer tabs:** Follow `docs/worktrees.md` for every touched
-  repo — never edit main checkouts, and open a `nvim -c G` viewer tab/window for
-  each feature worktree as soon as it is created (`$T2_HQ_MUX`, `$TMUX`,
-  `$HC_TERMINAL_ID` + `herdr-app ls`, or Rex). Read each repo's `AGENTS.md` or
+  repo — never edit main checkouts, and open a `nvim -c G` viewer tab in the
+  session's Herdr space for each feature worktree as soon as it is created
+  (`herdr-open tab`). Read each repo's `AGENTS.md` or
   `CLAUDE.md` before the first edit there.
 - **Idle priority & battery check:** Run heavy builds (`makepkg`,
   `t2-dkms-guard`, `make`, `omarchy-iso-make`) with `nice -n 19 ionice -c3`.

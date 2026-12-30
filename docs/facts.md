@@ -62,7 +62,3 @@ to learn. The drivers' and packages' own are in t2-arch-packages'
 - A local `pacman -U` of a package with a `.sig` beside it checks the signature and looks the
   key up on keyservers (it isn't on any): add the key first.
 - `op item edit` reads dots in field names as section.field: escape them (`name\.ext[file]=`).
-- After a reboot, tmux's session restore can bring back windows already closed, including ones
-  whose worktree is gone: there `nvim -c G` runs outside a repo and spins (2026-11-16: 97 % CPU,
-  22 GB of RAM, which spoiled a power measurement). After a reboot, list the session's windows
-  and close the ones whose folder no longer exists.

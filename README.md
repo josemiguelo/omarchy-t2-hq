@@ -9,7 +9,7 @@ read as upstream.
 
 `start-t2-change <name>` (from `.dotfiles`) makes a worktree of this repo for
 the session, `all_worktrees/<name>` on a branch `<name>` from `origin/main`,
-and opens a tmux or Rex session named `<name>` with `agy` running in
+and opens a Herdr space named `<name>` with `agy` running in
 it (`-a claude` or `-a codex` for those).
 `AGENTS.md` (which Claude Code loads through `CLAUDE.md`) points at each repo
 by its real path; nothing is linked or cloned in here.

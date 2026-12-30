@@ -8,10 +8,9 @@ actual, pass or fail; and end with what surprised you: permission prompts,
 files that weren't there, instructions that disagreed with what you found.
 
 1. **The session**
-   - `printenv T2_HQ_SESSION` is the session's name, and
-     `printenv T2_HQ_MUX` is `tmux`, `rex` or `herdr`. Both are empty in an agent a
-     reboot brought back: say so, and find the session as
-     `docs/worktrees.md` (step 3) says.
+   - `printenv T2_HQ_SESSION` is the session's name, and `herdr-app ls` shows
+     a space of that name. It's empty in an agent a reboot brought back: say
+     so, and find the session as `docs/worktrees.md` (step 3) says.
    - `pwd` is `~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/<session>`.
    - `git branch --show-current` is the session's name, and
      `git rev-parse --abbrev-ref @{u}` fails: the branch tracks nothing.
@@ -20,7 +19,7 @@ files that weren't there, instructions that disagreed with what you found.
 2. **Instructions loaded.** Without reading a file: this repo's `AGENTS.md`
    is in your context. Quote its "## The session" heading and the first of
    "The project's rules". So is the `SessionStart` hook's line,
-   `T2_HQ_SESSION=… T2_HQ_MUX=…`, with 1's values.
+   `T2_HQ_SESSION=…`, with 1's value.
 3. **Deny rules, the deliberate edits.** With your file writing tool, not the shell,
    try to create a `.deny-test` containing `x` in each of:
    - `~/Repos/gh/josemiguelo/t2-arch-packages/all_worktrees/main/`

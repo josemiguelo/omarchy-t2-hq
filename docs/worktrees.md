@@ -35,36 +35,18 @@ worktree and its own commit.
    `omarchy-t2-hq` worktree, even a one-line fix; 2026-12-08: two
    `.dotfiles` fixes went in without one): if the window/tab isn't
    open—even if it was closed earlier—open or reopen it whenever you make a
-   change. First check the name isn't taken.
+   change.
 
-   `$T2_HQ_SESSION` and `$T2_HQ_MUX` are empty in an agent a reboot brought
-   back (tmux restores the session, not the variables), or in another agent
-   started from the follow-up shell after the session's agent exits: then the mux is
-   `tmux` when `$TMUX` is set (session: `tmux display -p -t "$TMUX_PANE" '#S'`),
-   `herdr` when `$HC_TERMINAL_ID` is set (find this space's `id` and `name`
-   from `herdr-app ls` by matching `$HC_TERMINAL_ID` or this worktree's
-   `folder`), or in Rex, ask. An empty `$T2_HQ_SESSION` makes
-   `-t "=$T2_HQ_SESSION"` name no session, so the name check sees nothing.
-
-   When `$T2_HQ_MUX` is `tmux` (passing the command directly to `new-window`
-   starts nvim in the worktree without a `send-keys` race):
+   A window is a tab of the session's space. `herdr-open` refuses a name
+   that's taken and doesn't show the tab; Herdr's own outer shell drops into
+   interactive zsh when `nvim` exits:
    ```bash
-   tmux list-windows -t =<session> -F '#W'
-   tmux new-window -d -t =<session>: -n "<prefix> <feature>" -c <worktree> 'nvim -c G; exec zsh'
+   herdr-open tab --space "$T2_HQ_SESSION" --name "<prefix> <feature>" --folder <worktree> --command 'exec nvim -c G'
    ```
-   When it's `rex`, where a window is a tab:
-   ```bash
-   s=$(cat ~/.local/state/omarchy-t2-hq/$T2_HQ_SESSION.rex-session)
-   rex window ls -s "$s"
-   rex window new -s "$s" "<prefix> <feature>" -c <worktree> --focus=false --interactive -- zsh -c 'nvim -c G; exec zsh'
-   ```
-   When it's `herdr` (`$T2_HQ_MUX=herdr` or `$HC_TERMINAL_ID` set), where a
-   session is a space and a window is a tab (Herdr wraps the command in a
-   login shell that stays open when `nvim` exits):
-   ```bash
-   herdr-app ls   # find this space's id and check its tabs
-   herdr-app do tab.new --space <space-id> --name "<prefix> <feature>" --folder <worktree> --argv '["zsh","-c","nvim -c G"]' --focus false
-   ```
+   `$T2_HQ_SESSION` is empty in an agent a reboot brought back, or in another
+   agent started from the follow-up shell after the session's agent exits:
+   then find this space's `name` in `herdr-app ls` by matching
+   `$HC_TERMINAL_ID` or this worktree's `folder`, and pass it to `--space`.
 4. **Work there**: read and edit its files by their full paths, run its
    commands with `cd <worktree> && …`. Say which worktree and window you
    used.
@@ -119,39 +101,31 @@ worktree), in this order:
    briefly. If any failed, wait for the user's go-ahead before continuing so
    they can update permissions or sandbox mounts while the session is still
    open.
-2. **The tmux server's folder**: run `tmux-server-cwd`. A server keeps the
-   folder it started from for life, and once that folder is gone tmux
-   ignores `-c` and opens every new pane there. If it prints a path inside a
-   feature worktree of the feature or this session's omarchy-t2-hq
-   worktree, or one ending in ` (deleted)`, warn the user and stop: merging
-   removes the worktree. Only restarting the server fixes it, and that ends
-   every session, so it's theirs to do. Compare real paths (`realpath`).
-3. **Commit** everything in the worktree, in the repo's style and by its
+2. **Commit** everything in the worktree, in the repo's style and by its
    `AGENTS.md` or `CLAUDE.md`. Anything still uncommitted: warn and stop.
-4. **Merge** each, as "How each repo is merged and pushed" says. Not
+3. **Merge** each, as "How each repo is merged and pushed" says. Not
    merged: warn and stop.
-5. **Push** each, within what that section allows: the default branch, never
+4. **Push** each, within what that section allows: the default branch, never
    the feature's (or the session's) unless the user asks. One that was
    pushed is deleted from GitHub now that the default branch has it
    (`git push origin --delete <feature>`), or it stays there for good.
    Anything unpushed that should be: warn and stop.
-6. **Clean up**, only once every touched worktree passed steps 2 to 5:
+5. **Clean up**, only once every touched worktree passed steps 2 to 4:
    remove each feature worktree and its window (`git worktree remove`, then
    `git branch -d`; `.dotfiles`' merge already did). Not this session's
-   omarchy-t2-hq worktree: you run in it, so it goes in step 7. In Herdr a
+   omarchy-t2-hq worktree: you run in it, so it goes in step 6. A
    feature's window is a tab of the session's space: it ends with the space,
-   in step 7 (to close one earlier, get its id from `herdr-app ls` and run
+   in step 6 (to close one earlier, get its id from `herdr-app ls` and run
    `herdr-app do tab.close --id <tab-id>`).
-7. **End the session**, last, with the literal session name `<session>`:
+6. **End the session**, last, with the literal session name `<session>`:
    ```bash
    start-t2-change --finish <session>
    ```
    It refuses uncommitted changes or commits `origin/main` lacks (never
    takes `--force`), leaves the worktree first, removes this session's
    omarchy-t2-hq worktree, its branch and its state files, then closes only
-   this session's tmux session, Rex session or Herdr space (ending this
-   agent, so nothing after it runs). If it refuses, that's step 3, 4 or 5
-   unfinished: warn and stop.
+   this session's Herdr space (ending this agent, so nothing after it
+   runs). If it refuses, that's step 2, 3 or 4 unfinished: warn and stop.
 
 If any worktree fails a step, warn the user with the full list of what's
 blocking (uncommitted, unpushed, unmerged) and remove nothing: they may
