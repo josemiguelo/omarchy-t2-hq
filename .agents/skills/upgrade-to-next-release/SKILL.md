@@ -27,7 +27,7 @@ repos (`t2-arch-packages`, `omarchy` fork, `omarchy-iso` fork, `.dotfiles`,
 - **Worktrees and viewer tabs:** Follow `docs/worktrees.md` for every touched
   repo — never edit main checkouts, and open a `nvim -c G` viewer tab in the
   session's Herdr space for each feature worktree as soon as it is created
-  (`herdr-open tab`). Read each repo's `AGENTS.md` or
+  (`bench session open-tab`). Read each repo's `AGENTS.md` or
   `CLAUDE.md` before the first edit there.
 - **Idle priority & battery check:** Run heavy builds (`makepkg`,
   `t2-dkms-guard`, `make`, `omarchy-iso-make`) with `nice -n 19 ionice -c3`.
@@ -257,8 +257,8 @@ Explain each step and get user go-ahead before starting it.
 
 ### Step F — Update `.dotfiles` (If Needed) & `omarchy-t2-hq` Docs
 
-1. If Phase 1 identified `.dotfiles` items to remove or rework, create a
-   `workmux` feature worktree (`loadouts <feature>`), follow `.dotfiles`'
+1. If Phase 1 identified `.dotfiles` items to remove or rework, create its
+   feature worktree (window `loadouts <feature>`), follow `.dotfiles`'
    `AGENTS.md` (compile lock + type-check if manifests changed), and verify.
 2. Open viewer tab `t2hq <feature>` for this `omarchy-t2-hq` worktree if not
    already open, and update:

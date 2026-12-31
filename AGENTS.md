@@ -4,9 +4,9 @@ The home repo for agents working on T2 Macs on Omarchy: Omarchy's stock
 kernel, `linux-omarchy`, with [KaiT2en](https://github.com/kaiT2en/KaiT2en-Fedora)'s
 T2 drivers built by DKMS, instead of `linux-t2`. The owner runs it on a
 MacBookPro16,1 (16" 2019, T2) named `t2-macbook-omarchy`, on Omarchy's
-**stable** channel, beside macOS. Every session starts here, in a worktree of
-its own: `start-t2-change <name>` makes it and opens the session in it (see
-"The session").
+**stable** channel, beside macOS. Every session starts here, in this repo's
+main checkout, which it only reads: `bench session open <topic> --home
+omarchy-t2-hq` opens it (see "The session").
 
 The work itself happens in the repos below, never in their main checkouts: a
 **feature** is one named change, and in every repo it touches it is a git
@@ -17,22 +17,35 @@ the project's rules, how a change crosses them, and the project's status and
 roadmap. The general rules and the project's rules below hold everywhere;
 what's true of one repo stays in that repo: **read a repo's `AGENTS.md` or
 `CLAUDE.md` before your first edit there**. Every worktree you
-edit—including this session's `omarchy-t2-hq` worktree—must have its user
-window/tab open (`docs/worktrees.md`, step 3); this is non-negotiable, and
+edit—including the session's `omarchy-t2-hq` worktree, when it has one—must
+have its user window/tab open (`docs/worktrees.md`, step 3); this is non-negotiable, and
 if it was closed, reopen it whenever you make a change.
 
 ## The session
 
-`start-t2-change` (`.dotfiles`' `start-home-session` for omarchy-t2-hq) runs
-you in the `agent` tab of a Herdr space named after the topic it was given:
-the space is the session, and its windows are tabs. It tells you the name in
-`$T2_HQ_SESSION`. A `SessionStart` hook puts it in your context, one per
-agent: `.claude/settings.json` (Claude Code), `.codex/hooks.json` (Codex),
-`.gemini/settings.json` (Gemini CLI) and `.agents/hooks.json` (Antigravity,
-`agy`). If you don't see the line, read it (`printenv T2_HQ_SESSION`). It's
-empty in an agent a reboot brought back, or in another agent started from the
-session's shell after its agent exits: `docs/worktrees.md` (step 3) says how
-to find the session then.
+A session is one topic in this home, `omarchy-t2-hq/<topic>`, and
+[bench](https://github.com/josemiguelo/bench) keeps track of it: its Herdr
+space (of the same name, its windows are tabs), its agent's conversation and
+its worktrees. It opens with `bench session open <topic> --home omarchy-t2-hq`,
+`stc <topic>` in the shell, or "New T2 change" in Herdr's palette;
+opening it again shows its space, or makes it anew with its agent back in its
+conversation.
+
+`bench session inspect` says which session you're in, its agent and its
+worktrees; `bench session list` lists them all. An agent bench launched has
+`$BENCH_SESSION_ID` (`omarchy-t2-hq/<topic>`), `$BENCH_HOME`, `$BENCH_TOPIC` and
+`$BENCH_RUN_ID`. Without them bench goes by the Herdr space your terminal is
+in; it never guesses from the folder or branch.
+
+You start in **the home's main checkout**,
+`~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/main`, which every session reads and none edits: never write or commit there. Each
+repo you change, this one too, gets a feature worktree of the topic's name,
+which the session keeps track of (`docs/worktrees.md`):
+
+- a repo below: `bench session add-repo <member>`
+- this repo: `bench session add-repo --self`, before the first edit of its
+  docs or permissions
+- a worktree that exists already: the same with `--adopt`
 
 `herdr-app` controls spaces and tabs, and `hc` the terminals in them
 (`$HC_TERMINAL_ID` is yours). Global `SessionStart` hooks (`.dotfiles`'
@@ -46,34 +59,43 @@ retry).
 
 Sub-agents, background tasks and long commands always run with `hc`.
 
-You run in **this session's own worktree of omarchy-t2-hq**,
-`~/Repos/gh/josemiguelo/omarchy-t2-hq/all_worktrees/$T2_HQ_SESSION`, on a branch of the session's name,
-made from `origin/main` (fetched first) when the session opened; its branch
-tracks nothing. It's omarchy-t2-hq's part of whatever this session changes:
-a change to these docs is made right here, never in `all_worktrees/main`.
+**Permissions** come from bench each time it launches an agent: no writes in
+this home's main checkout or in a member's protected branches, writes in the
+topic's worktrees, plus `[home.permissions]` in `.bench.toml`. `bench agent
+permissions` shows what the session's agent gets. An agent keeps the rules it
+started with: after a change, open or swap again.
 
-`.claude/settings.json` already lets you read every repo below and edit
-their feature worktrees, so nothing needs adding. It denies edits in every
-main checkout and in the upstream clones, which are read-only.
+- **Claude Code and `agy`** get the paths and the commands. When `agy`'s
+  terminal sandbox is enabled, pass `BypassSandbox: true` on the first attempt
+  for the allowed commands that need a host socket, the network or another
+  repo, rather than failing sandboxed first: `bench`, `hc`, `herdr-app`
+  (except `--skill` and `commands`), `git` writes/remotes in sibling repos
+  (`add`, `commit`, `stash`, `merge`, `rebase`, `worktree`, `branch -d`,
+  `fetch`, `pull`, `push`), `loadout` (`--repo`,
+  `repo compile`, `chezmoi diff`, `config apply`, `script`, `bun`,
+  `machine`).
+- **Codex** gets the paths, for its sandbox, shell commands included. bench
+  can't give it commands: the ones it runs outside the sandbox without asking
+  are in `.codex/rules/session.rules`, which doesn't list `bench` yet, so it
+  asks.
 
-The other agents don't read that file, so each has the same in its own rules:
-change them together. `start-t2-change` gives them to the agent when the
-session opens, with `~/` and `*` written out as the folders there are then.
+The permission files from before bench stay while it's being tried out:
+`.claude/settings.json` still applies to Claude Code on top of bench's rules;
+nothing reads `.agents/permissions.json` and `.codex/permissions.json`. A new
+rule goes in `.bench.toml`. The `SessionStart` hooks of that time still print
+`T2_HQ_SESSION=(unset)`: ignore it.
 
-- `agy`: `.agents/permissions.json`, both what its sandbox lets it read and
-  write (keeping main checkouts and upstream clones read-only) and the
-  commands it runs outside the sandbox without asking. When `agy`'s terminal
-  sandbox is enabled, pass `BypassSandbox: true` on the first attempt for these
-  allowlisted host-socket, network and cross-repo commands rather than failing
-  sandboxed first: `hc`, `herdr-app` (except `--skill` and `commands`),
-  `herdr-open`, `workmux`, `git` writes/remotes in sibling
-  repos (`add`, `commit`, `stash`, `merge`, `rebase`, `worktree`, `branch -d`,
-  `fetch`, `pull`, `push`), `loadout` (`--repo`, `repo compile`,
-  `chezmoi diff`, `config apply`, `script`, `bun`, `machine`), and
-  `start-t2-change --finish`.
-- Codex: `.codex/permissions.json`, what its sandbox lets it write, shell
-  commands included, and `.codex/rules/session.rules`, the commands it runs
-  outside the sandbox without asking.
+## Swapping agents
+
+Before swapping or when nearing a quota limit, write a private checkpoint at
+the path `bench session handoff --path` prints: objective, decisions,
+worktrees, tests and next steps. Keep secrets out. `bench session handoff`
+says whether there is one, `bench session handoff --clear` removes it.
+
+Quit the agent, then run `bench agent swap <agy|claude|codex>` in a shell of
+the session's space, or pick an HQ entry of Herdr's `+` menu. A returning
+agent resumes its own conversation; `--fresh` starts a new one. A swap points
+the agent to a nonempty checkpoint; `--no-handoff` skips it.
 
 ## The repos
 
@@ -116,7 +138,7 @@ and the bare repo is two folders up):
   `~/Repos/gh/josemiguelo/dotfiles` (in `~/.local/share/chezmoi` until
   2026-12-08), whose main checkout, `all_worktrees/master`, is chezmoi's
   source and what this machine applies. Its own `AGENTS.md` and
-  `docs/worktrees.md` say how it's worked on (`workmux` worktrees beside
+  `docs/worktrees.md` say how it's worked on (bench worktrees beside
   `master`, `all_worktrees/<feature>`).
 
 Upstream, read-only (plain clones; read them, never edit or push):
@@ -254,15 +276,15 @@ None (2026-12-08).
 ## More, when the task needs it
 
 - Feature worktrees in these repos: making one, the user's window on it,
-  how each repo is merged and pushed, finishing a feature, abandoning a
-  session: `docs/worktrees.md`.
+  how each repo is merged and pushed, finishing a feature, abandoning or
+  repairing a session: `docs/worktrees.md`.
 - Upgrading this T2 Mac and its repos to the next Omarchy release (read-only
   clash audit, DKMS kernel prep, publish/upgrade, fork rebases): skill
   `upgrade-to-next-release` (`.agents/skills/upgrade-to-next-release/SKILL.md`,
   linked into `.claude/skills/`).
 - Building and testing the ISO: `docs/iso.md`.
 - What a session should find, to run after a change to omarchy-t2-hq,
-  `start-t2-change` or the session's permissions, or when the user asks for
+  bench or the session's permissions, or when the user asks for
   the checks: `docs/checks.md`.
 - What the last reinstall and ISO showed, and what's left to check:
   `docs/status.md`.

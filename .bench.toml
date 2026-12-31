@@ -6,13 +6,18 @@ default_agent = "agy"
 path = "~/Repos/gh/josemiguelo/t2-arch-packages"
 protected_refs = ["main"]
 
+# The forks' origin/HEAD may still say upstream's quattro: name their own branch.
 [home.members.omarchy]
 path = "~/Repos/gh/josemiguelo/omarchy"
 protected_refs = ["t2-kait2en-stable"]
+base_branch = "t2-kait2en-stable"
+target_branch = "t2-kait2en-stable"
 
 [home.members.omarchy-iso]
 path = "~/Repos/gh/josemiguelo/omarchy-iso"
 protected_refs = ["t2-kait2en", "quattro"]
+base_branch = "t2-kait2en"
+target_branch = "t2-kait2en"
 
 [home.members.dotfiles]
 path = "~/Repos/gh/josemiguelo/dotfiles"
@@ -50,7 +55,6 @@ allow_commands = [
   "git worktree add",
   "git worktree remove",
   "git branch -d",
-  "herdr-open tab",
   "herdr-app ls",
   "herdr-app status",
   "herdr-app check",
