@@ -76,14 +76,12 @@ started with: after a change, open or swap again.
   `machine`).
 - **Codex** gets the paths, for its sandbox, shell commands included. bench
   can't give it commands: the ones it runs outside the sandbox without asking
-  are in `.codex/rules/session.rules`, which doesn't list `bench` yet, so it
-  asks.
+  are in `.codex/rules/session.rules`.
 
-The permission files from before bench stay while it's being tried out:
-`.claude/settings.json` still applies to Claude Code on top of bench's rules;
-nothing reads `.agents/permissions.json` and `.codex/permissions.json`. A new
-rule goes in `.bench.toml`. The `SessionStart` hooks of that time still print
-`T2_HQ_SESSION=(unset)`: ignore it.
+A new rule goes in `.bench.toml`, and a command also in
+`.codex/rules/session.rules`. `.claude/settings.json` applies to Claude Code on
+top of bench's rules, and alone when bench didn't launch it: it keeps the
+default branches' checkouts read-only either way.
 
 ## Swapping agents
 

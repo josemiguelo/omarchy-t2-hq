@@ -25,9 +25,9 @@ by its real path; nothing is linked or cloned in here.
 - `docs/facts.md`: facts about Omarchy, the fork and installs.
 - `.bench.toml`: the home's members, what a session's agent may read, edit and
   run without asking, and the session's layout.
-- `.claude/settings.json`, `.agents/permissions.json` (`agy`),
-  `.codex/permissions.json` and `.codex/rules/` (Codex): the permissions from
-  before bench, kept while it's being tried out (`AGENTS.md`, "The session").
+- `.codex/rules/session.rules`: the commands Codex runs without asking, which
+  bench can't pass to it.
+- `.claude/settings.json`: Claude Code's rules, with or without bench.
 
 The user-facing docs, for other T2 owners, are t2-arch-packages' README and
 `docs/`.

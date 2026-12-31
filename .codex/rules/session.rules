@@ -1,9 +1,8 @@
 # Commands Codex runs outside its sandbox without asking: the ones
-# .claude/settings.json allows.
+# .bench.toml's allow_commands lists. bench can't pass them to Codex, so a new one
+# goes in both.
 prefix_rule(pattern = ["cd"], decision = "allow")
-prefix_rule(pattern = ["workmux", "add"], decision = "allow")
-prefix_rule(pattern = ["workmux", "merge"], decision = "allow")
-prefix_rule(pattern = ["workmux", "remove"], decision = "allow")
+prefix_rule(pattern = ["bench"], decision = "allow")
 prefix_rule(pattern = ["git", "add"], decision = "allow")
 prefix_rule(pattern = ["git", "commit"], decision = "allow")
 prefix_rule(pattern = ["git", "fetch"], decision = "allow")
@@ -23,7 +22,6 @@ prefix_rule(pattern = ["herdr-app", "do"], decision = "allow")
 prefix_rule(pattern = ["herdr-app", "commands"], decision = "allow")
 prefix_rule(pattern = ["herdr-app", "--skill"], decision = "allow")
 prefix_rule(pattern = ["hc"], decision = "allow")
-prefix_rule(pattern = ["herdr-open", "tab"], decision = "allow")
 prefix_rule(pattern = ["loadout", "--repo"], decision = "allow")
 prefix_rule(pattern = ["loadout", "chezmoi", "diff"], decision = "allow")
 prefix_rule(pattern = ["loadout", "config", "apply"], decision = "allow")
@@ -31,11 +29,13 @@ prefix_rule(pattern = ["loadout", "repo", "compile"], decision = "allow")
 prefix_rule(pattern = ["loadout", "script"], decision = "allow")
 prefix_rule(pattern = ["loadout", "bun"], decision = "allow")
 prefix_rule(pattern = ["loadout", "machine"], decision = "allow")
-prefix_rule(pattern = ["start-t2-change", "--finish"], decision = "allow")
 
 # Destructive or command-executing flags still ask.
 prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes"]], decision = "prompt")
 prefix_rule(pattern = ["git", "rebase", ["--exec", "-x"]], decision = "prompt")
 prefix_rule(pattern = ["git", "worktree", "remove", ["--force", "-f"]], decision = "prompt")
-prefix_rule(pattern = ["workmux", "remove", ["--force", "-f"]], decision = "prompt")
 prefix_rule(pattern = ["hc", "server", ["stop", "restart"]], decision = "prompt")
+# A rule only matches how a command starts, and --force comes after the name:
+# these ask with or without it.
+prefix_rule(pattern = ["bench", "wt", "remove"], decision = "prompt")
+prefix_rule(pattern = ["bench", "session", "drop"], decision = "prompt")
