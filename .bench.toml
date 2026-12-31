@@ -1,0 +1,89 @@
+[home]
+allowed_agents = ["agy", "claude", "codex"]
+default_agent = "agy"
+
+[home.members.t2-arch-packages]
+path = "~/Repos/gh/josemiguelo/t2-arch-packages"
+protected_refs = ["main"]
+
+[home.members.omarchy]
+path = "~/Repos/gh/josemiguelo/omarchy"
+protected_refs = ["t2-kait2en-stable"]
+
+[home.members.omarchy-iso]
+path = "~/Repos/gh/josemiguelo/omarchy-iso"
+protected_refs = ["t2-kait2en", "quattro"]
+
+[home.members.dotfiles]
+path = "~/Repos/gh/josemiguelo/dotfiles"
+protected_refs = ["master"]
+
+[home.permissions]
+read = [
+  "~/Repos/gh/josemiguelo",
+  "~/Repos/gh/omacom",
+  "~/Repos/gh/kaiT2en",
+  "~/Repos/gh/nutanix",
+  "~/.local/share/herdr-app",
+  "/home/linuxbrew/.linuxbrew",
+]
+write = [
+  "~/.local/share/loadout",
+  "~/.cache/t2-arch-packages",
+]
+deny_write = [
+  "~/Repos/gh/omacom",
+  "~/Repos/gh/kaiT2en",
+  "~/Repos/gh/nutanix",
+]
+allow_commands = [
+  "cd",
+  "bench",
+  "git add",
+  "git commit",
+  "git fetch",
+  "git pull",
+  "git merge",
+  "git rebase",
+  "git stash",
+  "git push",
+  "git worktree add",
+  "git worktree remove",
+  "git branch -d",
+  "herdr-open tab",
+  "herdr-app ls",
+  "herdr-app status",
+  "herdr-app check",
+  "herdr-app shot",
+  "herdr-app do",
+  "herdr-app commands",
+  "herdr-app --skill",
+  "hc",
+  "loadout --repo",
+  "loadout chezmoi diff",
+  "loadout config apply",
+  "loadout repo compile",
+  "loadout script",
+  "loadout bun",
+  "loadout machine",
+]
+ask_commands = [
+  "git push --force",
+  "git push -f",
+  "git push --force-with-lease",
+  "git push --force-if-includes",
+  "git rebase --exec",
+  "git rebase -x",
+  "git worktree remove --force",
+  "git worktree remove -f",
+  "bench wt remove --force",
+  "bench session drop --force",
+  "hc server stop",
+  "hc server restart",
+]
+
+[layout]
+[[layout.tabs]]
+name = "agent"
+role = "agent"
+focus = true
